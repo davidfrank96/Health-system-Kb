@@ -16,8 +16,12 @@ test("the running app protects dashboard routes and APIs before a database conne
 			() => document.documentElement.scrollWidth <= innerWidth,
 		),
 	).toBe(true);
+	await page.goto("/asset-management");
+	await expect(page).toHaveURL(/\/login$/);
 	for (const path of [
 		"/api/v1/me",
+		"/api/v1/assets?environment=development",
+		"/api/v1/asset-release-targets?environment=development",
 		"/api/v1/services?environment=development",
 	]) {
 		const response = await request.get(path);

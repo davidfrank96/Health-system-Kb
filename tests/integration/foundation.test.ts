@@ -16,6 +16,7 @@ test("migrations are current and web cannot administer identities or bypass inve
 			{ version: 3 },
 			{ version: 4 },
 			{ version: 5 },
+			{ version: 6 },
 		]);
 		for (const name of [
 			"users",

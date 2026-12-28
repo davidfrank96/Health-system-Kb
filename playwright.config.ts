@@ -8,6 +8,7 @@ export default defineConfig({
 				"**/auth.spec.ts",
 				"**/request-lifetime.spec.ts",
 				"**/dashboard.spec.ts",
+				"**/assets.spec.ts",
 				"**/monitoring.spec.ts",
 				"**/infrastructure.spec.ts",
 				"**/operations.spec.ts",

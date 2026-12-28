@@ -48,7 +48,7 @@ test("long service labels remain readable inside monitoring cards at narrow, tab
 	}
 });
 
-test("authorized staff can navigate seven private sections at the configured viewport", async ({
+test("authorized staff can navigate eight private sections at the configured viewport", async ({
 	page,
 }) => {
 	await login(page, "viewer");
@@ -63,6 +63,16 @@ test("authorized staff can navigate seven private sections at the configured vie
 	).toBeFocused();
 	await page.keyboard.press("Enter");
 	await expect(page.getByRole("main")).toBeFocused();
+	expect(sections.map((s) => s.slug)).toEqual([
+		"overview",
+		"application-status",
+		"infrastructure-health",
+		"qa-security",
+		"incidents-maintenance",
+		"reports-history",
+		"settings-integrations",
+		"asset-management",
+	]);
 	for (const section of sections) {
 		await page
 			.getByRole("navigation", { name: "Workspace" })

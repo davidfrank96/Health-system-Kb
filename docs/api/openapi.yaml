@@ -1,8 +1,8 @@
 openapi: 3.0.3
 info:
   title: Kbean internal health API
-  version: 0.6.0-operations
-  description: Phase 01 staff access, Phase 02 availability and Phases 03–04 local infrastructure and operational evidence are implemented. Other operations
+  version: 0.7.0-assets
+  description: Phase 01 staff access, Phase 02 availability, Phases 03–04 infrastructure and operational evidence, and manual inventory are implemented locally. Other operations
     remain planned. Staff-only operations; live collection disabled. Fractions in monitoring availability
     range from 0 to 1.
 servers:
@@ -3390,6 +3390,173 @@ paths:
               schema:
                 $ref: '#/components/schemas/Problem'
       security: []
+  /api/v1/assets:
+    get:
+      operationId: listAssets
+      summary: List one row per asset with counts across all matching pages
+      x-implementation-status: implemented-local
+      x-required-roles: [viewer, operator, admin]
+      parameters:
+        - {$ref: '#/components/parameters/Environment'}
+        - {$ref: '#/components/parameters/Limit'}
+        - {$ref: '#/components/parameters/Cursor'}
+        - {name: q, in: query, schema: {type: string, maxLength: 120}}
+        - {name: type, in: query, schema: {$ref: '#/components/schemas/AssetType'}}
+        - {name: status, in: query, schema: {$ref: '#/components/schemas/AssetStatus'}}
+      responses:
+        '200':
+          description: A filtered environment snapshot ordered by name and ID
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/AssetPage'}
+        default: {$ref: '#/components/responses/AssetError'}
+    post:
+      operationId: createAsset
+      summary: Register a stable inventory identity
+      x-implementation-status: implemented-local
+      x-required-roles: [admin]
+      parameters:
+        - {$ref: '#/components/parameters/Csrf'}
+        - {$ref: '#/components/parameters/Key'}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/AssetInput'}
+      responses:
+        '201': {$ref: '#/components/responses/AssetSaved'}
+        default: {$ref: '#/components/responses/AssetError'}
+  /api/v1/assets/{id}:
+    get:
+      operationId: getAsset
+      summary: Read the identity and assigned component evidence in one environment
+      x-implementation-status: implemented-local
+      x-required-roles: [viewer, operator, admin]
+      parameters:
+        - {$ref: '#/components/parameters/Environment'}
+        - {$ref: '#/components/parameters/Id'}
+      responses:
+        '200':
+          description: Asset with current observations and release references
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/AssetDetail'}
+        default: {$ref: '#/components/responses/AssetError'}
+    patch:
+      operationId: editAsset
+      summary: Edit identity or assign or remove one component
+      x-implementation-status: implemented-local
+      x-required-roles: [admin]
+      parameters:
+        - {$ref: '#/components/parameters/Id'}
+        - {$ref: '#/components/parameters/Csrf'}
+        - {$ref: '#/components/parameters/Key'}
+        - {$ref: '#/components/parameters/IfMatch'}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              oneOf:
+                - {$ref: '#/components/schemas/AssetInput'}
+                - {$ref: '#/components/schemas/AssetAssignment'}
+      responses:
+        '200': {$ref: '#/components/responses/AssetSaved'}
+        default: {$ref: '#/components/responses/AssetError'}
+  /api/v1/assets/{id}/observations/{targetId}:
+    patch:
+      operationId: recordAssetObservation
+      summary: Replace installed evidence for an assigned component using the observation revision
+      x-implementation-status: implemented-local
+      x-required-roles: [operator, admin]
+      parameters:
+        - {$ref: '#/components/parameters/Id'}
+        - {name: targetId, in: path, required: true, schema: {type: string, format: uuid}}
+        - {$ref: '#/components/parameters/Csrf'}
+        - {$ref: '#/components/parameters/Key'}
+        - {$ref: '#/components/parameters/IfMatch'}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/AssetObservationInput'}
+      responses:
+        '200': {$ref: '#/components/responses/AssetSaved'}
+        default: {$ref: '#/components/responses/AssetError'}
+  /api/v1/asset-release-targets:
+    get:
+      operationId: listAssetReleaseTargets
+      summary: List shared product, component and channel targets for one environment
+      x-implementation-status: implemented-local
+      x-required-roles: [viewer, operator, admin]
+      parameters:
+        - {$ref: '#/components/parameters/Environment'}
+        - {$ref: '#/components/parameters/Limit'}
+        - {$ref: '#/components/parameters/Cursor'}
+      responses:
+        '200':
+          description: Release targets ordered by product, component, channel and ID
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [items, nextCursor]
+                properties:
+                  nextCursor: {type: string, nullable: true}
+                  items:
+                    type: array
+                    items: {$ref: '#/components/schemas/AssetTarget'}
+        default: {$ref: '#/components/responses/AssetError'}
+    post:
+      operationId: createAssetReleaseTarget
+      summary: Create a shared target with optional verified evidence
+      x-implementation-status: implemented-local
+      x-required-roles: [admin]
+      parameters:
+        - {$ref: '#/components/parameters/Csrf'}
+        - {$ref: '#/components/parameters/Key'}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [environment, product, component, channel, release]
+              properties:
+                environment: {$ref: '#/components/schemas/AssetEnvironment'}
+                product: {type: string, minLength: 1, maxLength: 120}
+                component: {type: string, minLength: 1, maxLength: 80}
+                channel: {type: string, minLength: 1, maxLength: 80}
+                release: {$ref: '#/components/schemas/AssetRelease'}
+      responses:
+        '201': {$ref: '#/components/responses/AssetSaved'}
+        default: {$ref: '#/components/responses/AssetError'}
+  /api/v1/asset-release-targets/{id}:
+    patch:
+      operationId: editAssetReleaseTarget
+      summary: Replace or withdraw shared evidence and invalidate previous confirmations
+      x-implementation-status: implemented-local
+      x-required-roles: [admin]
+      parameters:
+        - {$ref: '#/components/parameters/Id'}
+        - {$ref: '#/components/parameters/Csrf'}
+        - {$ref: '#/components/parameters/Key'}
+        - {$ref: '#/components/parameters/IfMatch'}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [environment, release]
+              properties:
+                environment: {$ref: '#/components/schemas/AssetEnvironment'}
+                release: {$ref: '#/components/schemas/AssetRelease'}
+      responses:
+        '200': {$ref: '#/components/responses/AssetSaved'}
+        default: {$ref: '#/components/responses/AssetError'}
 components:
   securitySchemes:
     SessionCookie:
@@ -3483,7 +3650,147 @@ components:
       schema: &id018
         type: string
         maxLength: 100
+  responses:
+    AssetError:
+      description: Invalid request (400), expired session (401), denied scope or CSRF (403), hidden or missing ID (404), wrong method (405), upload timeout (408), conflict (409), oversized request (413) or unavailable storage (503)
+      content:
+        application/problem+json:
+          schema: {$ref: '#/components/schemas/Problem'}
+    AssetSaved:
+      description: Saved identifier and revision. Read again for current status.
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [id, version]
+            properties:
+              id: {type: string, format: uuid}
+              version: {type: integer, minimum: 1}
+              targetId: {type: string, format: uuid}
   schemas:
+    AssetEnvironment: {type: string, enum: [development, staging, production]}
+    AssetType: {type: string, enum: [hardware, hosted_resource, software, deployed_build]}
+    AssetStatus: {type: string, enum: [review, update, unknown, current]}
+    AssetInput:
+      type: object
+      additionalProperties: false
+      required: [environment, inventoryKey, name, type, owner]
+      properties:
+        environment: {$ref: '#/components/schemas/AssetEnvironment'}
+        inventoryKey: {type: string, minLength: 1, maxLength: 100}
+        name: {type: string, minLength: 1, maxLength: 120}
+        type: {$ref: '#/components/schemas/AssetType'}
+        owner: {type: string, minLength: 1, maxLength: 120, nullable: true}
+    AssetAssignment:
+      type: object
+      additionalProperties: false
+      required: [environment, targetId, assigned]
+      properties:
+        environment: {$ref: '#/components/schemas/AssetEnvironment'}
+        targetId: {type: string, format: uuid}
+        assigned: {type: boolean}
+        observationVersion: {type: integer, minimum: 1}
+      oneOf:
+        - properties: {assigned: {enum: [true]}}
+          not: {required: [observationVersion]}
+        - properties: {assigned: {enum: [false]}}
+          required: [observationVersion]
+    AssetRelease:
+      type: object
+      nullable: true
+      additionalProperties: false
+      required: [supportedVersion, verifiedAt, evidenceReference]
+      properties:
+        supportedVersion: {type: string, minLength: 1, maxLength: 100}
+        verifiedAt: {type: string, format: date-time}
+        evidenceReference: {type: string, minLength: 1, maxLength: 500}
+    AssetObservationInput:
+      type: object
+      additionalProperties: false
+      required: [environment, installedVersion, observedAt, evidenceReference, targetVersion, confirmation]
+      properties:
+        environment: {$ref: '#/components/schemas/AssetEnvironment'}
+        installedVersion: {type: string, minLength: 1, maxLength: 100, nullable: true}
+        observedAt: {type: string, format: date-time}
+        evidenceReference: {type: string, minLength: 1, maxLength: 500}
+        targetVersion: {type: integer, minimum: 1, maximum: 999999999}
+        confirmation:
+          type: object
+          nullable: true
+          additionalProperties: false
+          required: [finding, reason]
+          properties:
+            finding: {type: string, enum: [update, review]}
+            reason: {type: string, minLength: 1, maxLength: 500}
+    AssetPage:
+      type: object
+      required: [items, totals, nextCursor]
+      properties:
+        nextCursor: {type: string, nullable: true}
+        totals:
+          type: object
+          required: [total, update, review, unknown]
+          properties:
+            total: {type: integer, minimum: 0}
+            update: {type: integer, minimum: 0}
+            review: {type: integer, minimum: 0}
+            unknown: {type: integer, minimum: 0}
+        items:
+          type: array
+          items:
+            type: object
+            properties:
+              id: {type: string, format: uuid}
+              environment: {$ref: '#/components/schemas/AssetEnvironment'}
+              name: {type: string}
+              inventoryKey: {type: string}
+              type: {$ref: '#/components/schemas/AssetType'}
+              component: {type: string, nullable: true}
+              installedVersion: {type: string, nullable: true}
+              supportedVersion: {type: string, nullable: true}
+              status: {$ref: '#/components/schemas/AssetStatus'}
+              updatedAt: {type: string, format: date-time}
+    AssetTarget:
+      type: object
+      properties:
+        id: {type: string, format: uuid}
+        environment: {$ref: '#/components/schemas/AssetEnvironment'}
+        product: {type: string}
+        component: {type: string}
+        channel: {type: string}
+        supportedVersion: {type: string, nullable: true}
+        verifiedAt: {type: string, format: date-time, nullable: true}
+        evidenceReference: {type: string, nullable: true}
+        version: {type: integer}
+    AssetDetail:
+      type: object
+      properties:
+        id: {type: string, format: uuid}
+        environment: {$ref: '#/components/schemas/AssetEnvironment'}
+        name: {type: string}
+        inventoryKey: {type: string}
+        type: {$ref: '#/components/schemas/AssetType'}
+        owner: {type: string, nullable: true}
+        version: {type: integer}
+        observations:
+          type: array
+          items:
+            type: object
+            properties:
+              targetId: {type: string, format: uuid}
+              product: {type: string}
+              component: {type: string}
+              channel: {type: string}
+              version: {type: integer}
+              targetVersion: {type: integer}
+              installedVersion: {type: string, nullable: true}
+              observedAt: {type: string, format: date-time, nullable: true}
+              evidenceReference: {type: string, nullable: true}
+              supportedVersion: {type: string, nullable: true}
+              verifiedAt: {type: string, format: date-time, nullable: true}
+              releaseReference: {type: string, nullable: true}
+              status: {$ref: '#/components/schemas/AssetStatus'}
+              reason: {type: string, nullable: true}
     Problem:
       type: object
       additionalProperties: false

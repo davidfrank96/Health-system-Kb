@@ -1,3 +1,4 @@
+import { assetsRoute } from "../../../../lib/assets";
 import { operationsRoute } from "../../../../lib/operations";
 import { webhook } from "../../../../lib/qa";
 import { infrastructureRoute } from "../../../../lib/infrastructure";
@@ -65,6 +66,8 @@ async function handle(req: NextRequest, { params }: Args) {
 				)
 			)
 				return operationsRoute(req, c, staff, token, resource, headers);
+			if (resourceName === "assets" || resourceName === "asset-release-targets")
+				return assetsRoute(req, c, staff, resource, headers);
 			if (resourceName === "metrics" || resourceName === "integrations")
 				return infrastructureRoute(req, c, staff, token, resource, headers);
 			if (

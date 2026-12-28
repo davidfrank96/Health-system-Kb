@@ -21,3 +21,24 @@ Per service: stable ID, name/product, environment, owner, criticality, provider/
 Per integration: allowed resource/service mapping, metric names/units/aggregations/limits, existing instrumentation, credential reference, reviewed effective read grants, official pricing/date, shared account allowance and existing consumption/reserve, request/cardinality cap, review expiry, owner and enabled=false until approved. Manual source is always explicit. No status publication flags or publisher mappings in MVP.
 
 Workflow: owner supplies minimal inventory and existing evidence → engineering verifies identities under authorized read-only/cost-safe scope → security reviews actual grants/targets → billing owner approves zero incremental cost and job load → explicitly enable eligible targets later. Missing evidence does not block documenting the design but blocks live activation. Do not install agents/enable exports/APIs or request broad production secrets to fill this template.
+
+## Manual Asset Management
+
+Open **Asset Management** in the private dashboard. Select an authorized environment in the workspace. The candidate list above is planning material. New inventory starts empty.
+
+1. An administrator chooses **Add asset**, enters a stable inventory ID and name, chooses hardware, hosted resource, software or deployed build and optionally records an owner. Reuse that ID across upgrades. Record a deployed build against its stable deployment identity.
+2. Select the asset name and open **Assign a component**. Choose an existing product or model, component and release channel. If needed, use **Create shared release target**, then reopen the assignment and select it. Leave **Verified release available** unchecked until there is evidence.
+3. An operator or administrator selects **Record observation**. Enter the installed version, actual UTC observation time and an evidence reference. Leave the version blank when unknown. Use a short ticket or inventory reference without credentials or personal data. The application does not open these references.
+4. Choose a confirmation only when the evidence establishes an applicable newer release or a required action. Record the reason. A new observation replaces the previous confirmation. Administrators can edit shared release evidence for every assigned asset in the environment. Removing an assignment clears its installed evidence and requires explicit confirmation.
+5. Search by name or inventory ID. Type and status filters apply to both the cards and the table. On a narrow display, scroll the table horizontally or focus it and use the arrow keys. The first column stays visible.
+
+| Status | Meaning |
+| --- | --- |
+| Current | Both versions have fresh evidence and match exactly after trimming. |
+| Update available | The installed and supported versions differ and staff confirmed that the supported one is a newer applicable release. |
+| Needs review | Staff recorded a required action and its reason against the current evidence. |
+| Unknown / stale | No component, incomplete evidence, either source at least 30 days old, or an unexplained difference. |
+
+Missing or stale evidence overrides any prior confirmation for that component. A confirmed action takes priority over an exact match. A release revision invalidates earlier confirmations. Each asset contributes once, in priority order of Needs review, Update available, Unknown / stale, then Current. The row shows the component and version pair driving the result. Last Updated is the latest identity, assignment or applicable evidence edit. Opening a row shows source dates. Refreshing the list recomputes freshness without any scheduled work.
+
+The cards count all matching assets across pages. The Current count is Total assets minus the other three cards. This inventory never enables a check, provisions a resource, downloads releases, scores security or patches a system.
