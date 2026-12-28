@@ -86,3 +86,15 @@ Migration 004 implements integrations, metric_snapshots and import_batches. Four
 Composite service/environment keys protect QA runs, incidents and existing maintenance. A source/run uniqueness constraint and source/event aliases with raw digests distinguish replay from conflicts. The staff actor is required only for manual QA. Incident updates are keyed by incident and revision; web grants allow insertion, not UPDATE or DELETE of history. Future maintenance edits lock per service, reject overlap and retain cancellation. Existing availability reads ignore cancelled windows.
 
 The collector-only bounded retention function removes up to 250 QA runs, 100 resolved incidents and 100 expired windows older than 367 days per maintenance invocation; delivery aliases and incident notes expire with their parent. Open incidents remain. Earlier monitoring and metric retention rules still apply. No production database was accessed.
+
+## Migration 006 — manual assets
+
+[006_assets.sql](../../database/migrations/006_assets.sql) adds three tables in the existing database. Existing service and endpoint counts and migrations 001–005 are unchanged.
+
+- `assets` holds the UUID, environment, case-insensitive trimmed inventory key, display identity, optional owner and optimistic revision.
+- `asset_release_targets` identifies an environment-specific product or model, component and channel. Shared verified version, UTC timestamp and reference must be supplied together or all be absent. The target identity is immutable.
+- `asset_observations` keeps a single current assignment per asset and target. Both composite foreign keys include environment. The installed version can be unknown. Evidence includes source time, actor and reference. A decision needs a reason and the release revision. Removal clears evidence and preserves the incrementing revision to reject edits from older sessions.
+
+The ordinary security-invoker view `asset_evidence` evaluates assigned component states against the database clock. It treats exactly 720 hours as stale. The application reduces these states to one row per asset, with ties ordered by component and target ID. Counts and page rows share one query snapshot. A separate detail read returns only the selected asset. The web role has column-limited writes and no asset deletes. The collector gets no asset grants.
+
+The existing [development and test launcher](local-development.md) applies 006. Replaying a migration checks the stored digest. Roll back the application to its previous build if necessary and leave these additive tables intact. Destructive down migrations would lose observations. See [the decision](../decisions/0011-manual-assets.md).

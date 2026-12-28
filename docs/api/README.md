@@ -1,6 +1,6 @@
 # Lean internal API rules
 
-[OpenAPI](openapi.yaml) 0.6.0 covers local staff identity, inventory, monitoring, infrastructure, QA, incidents, maintenance, reports and health probes. Other operations retain their roadmap status.
+[OpenAPI](openapi.yaml) 0.7.0 covers local staff identity, asset and service inventory, monitoring, infrastructure, QA, incidents, maintenance, reports and health probes. Other operations retain their roadmap status.
 
 Local GET /auth/login starts OIDC. The callback verifies identity. Logout requires same-origin form CSRF. GET /api/v1/me returns the session-bound CSRF token. Staff mutations require the appropriate role and environment, CSRF, Origin and an idempotency key. Versioned updates also check If-Match. Metrics API details appear in the Phase 03 section below.
 
@@ -44,3 +44,19 @@ The local OpenAPI now covers metrics/latest, history, series, snapshots, imports
 ## Phase 04 operational endpoints
 
 GET qa/runs and security/findings accept environment, serviceId, suite, status, start, end and signed, scoped pagination; totals count the entire matching QA set. POST qa/imports is manual; POST webhooks/qa/runs uses a separate sender identity. GET/POST incidents, GET/POST incidents/{id}/updates, GET/POST maintenance and PATCH maintenance/{id} are implemented; cancellation uses {"cancelled":true}. GET reports/summary and reports/export accept kind/start/end/environment. GET reports/attention serves the overview without bulk report data. Paths here are relative to /api/v1/. The timeline GET and compact overview GET extend the proposed contract for chronological staff reads and bounded dashboard counts. Replies use fixed problem codes, no exception or secret. Query bounds: 100 services/endpoints/resources, 500 downtime events/incidents/windows each, 2,000 metric groups, 1,000 QA groups, 5,000 detail rows and 1 MiB CSV. Overflow fails explicitly. No public links or queued exports.
+
+## Asset Management
+
+The [OpenAPI contract](openapi.yaml) lists eight private operations. GET requests require an environment query parameter. POST and PATCH use the environment in the JSON body. Existing session, origin, CSRF, idempotency, 64 KiB body and quoted If-Match rules apply. Successful mutations return IDs and revisions. Read again for current evidence.
+
+| Resource | Operations |
+| --- | --- |
+| `/api/v1/assets` | GET filtered page and totals, POST identity |
+| `/api/v1/assets/{id}` | GET details, PATCH identity or assignment |
+| `/api/v1/assets/{id}/observations/{targetId}` | PATCH installed observation with observation If-Match and targetVersion |
+| `/api/v1/asset-release-targets` | GET paged targets, POST shared target |
+| `/api/v1/asset-release-targets/{id}` | PATCH shared release using its own revision |
+
+Search uses a literal case-insensitive substring in the name or inventory ID. The asset list sorts by normalized name then UUID. Type and status narrow the full matching population before paging. The cursor is valid only for the same actor and query. Each list permits 1–100 rows and defaults to 50. A concurrent rename or status change may reorder later pages. Restart at the first page to refresh.
+
+Use UTC source timestamps at or before submission. A null release withdraws the supported evidence. A null installed version records an unknown. Confirmations require both versions and a reason. The update finding also requires distinct versions. The server never infers order from version strings. See [status and count rules](../assets/inventory.md#manual-asset-management).

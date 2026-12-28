@@ -826,3 +826,192 @@ button.service-link {
 	height: 0.6rem;
 	accent-color: var(--accent);
 }
+
+.asset-summary {
+	grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.asset-summary article {
+	gap: 4px;
+	padding: clamp(12px, 1.6vw, 20px);
+}
+.asset-summary article small {
+	font-size: 13px;
+}
+.asset-summary article:nth-child(2) strong {
+	color: #805400;
+}
+.asset-summary article:nth-child(3) strong {
+	color: #942e2e;
+}
+.asset-summary article:nth-child(4) strong {
+	color: #536a6d;
+}
+.asset-panel .ops-filters,
+.asset-panel form {
+	display: flex;
+	align-items: end;
+	gap: 12px;
+	font-size: 14px;
+}
+.asset-panel form,
+.asset-panel form label {
+	min-width: 0;
+	flex: 1;
+}
+.asset-panel form {
+	flex-basis: 260px;
+}
+.asset-panel .ops-filters input {
+	width: 100%;
+}
+.asset-panel .ops-filters > button {
+	margin-left: auto;
+}
+.asset-panel .ops-filters label {
+	font-size: 13px;
+	font-weight: 550;
+}
+.asset-panel :is(input, select, button:not(.service-link)) {
+	min-height: 40px;
+}
+.asset-panel :is(input, select) {
+	font-weight: 400;
+	font-size: 14px;
+}
+.asset-scroll {
+	overflow-x: auto;
+}
+.asset-scroll:focus-visible {
+	outline: 2px solid var(--accent);
+	outline-offset: 3px;
+}
+.asset-scroll table {
+	width: 100%;
+	min-width: 890px;
+	font-size: 14px;
+	line-height: 1.45;
+	text-align: left;
+}
+.asset-scroll th,
+.asset-scroll td {
+	padding: 15px 10px;
+	border-bottom: 1px solid var(--line);
+	vertical-align: middle;
+}
+.asset-scroll thead th {
+	background: var(--paper);
+	font-size: 12px;
+	font-weight: 650;
+	color: var(--muted);
+}
+.asset-scroll th:first-child {
+	width: 20%;
+	position: sticky;
+	left: 0;
+	z-index: 1;
+}
+.asset-scroll .service-link {
+	max-width: 100%;
+	overflow-wrap: anywhere;
+}
+.asset-scroll th:nth-child(4),
+.asset-scroll th:nth-child(5) {
+	width: 13%;
+}
+.asset-scroll tbody th {
+	background: white;
+	text-align: left;
+}
+.asset-scroll tbody small {
+	display: block;
+	font-size: 12px;
+	font-weight: 400;
+	color: var(--muted);
+	margin-top: 3px;
+}
+.asset-scroll .health {
+	text-transform: none;
+	font-weight: 550;
+	white-space: nowrap;
+}
+.asset-scroll .health::before {
+	content: "";
+	display: inline-block;
+	background: currentColor;
+	width: 6px;
+	height: 6px;
+	border-radius: 50%;
+	margin: 0 6px 2px 0;
+}
+.asset-env {
+	white-space: nowrap;
+	text-transform: capitalize;
+}
+.asset-scroll time {
+	white-space: nowrap;
+}
+.asset-scroll + div:not(:empty) {
+	margin-top: 16px;
+}
+.asset-dialog {
+	margin: auto;
+	width: min(94vw, 560px);
+	max-height: 88dvh;
+	color: var(--ink);
+}
+.asset-dialog::backdrop {
+	background: rgb(18 42 43 / 42%);
+}
+.asset-dialog .panel-head {
+	padding-inline: 0;
+	margin-bottom: 12px;
+}
+.asset-dialog fieldset,
+.asset-dialog .metric-form label {
+	min-width: 0;
+}
+.asset-dialog details {
+	margin-top: 12px;
+}
+.asset-dialog [role="alert"] {
+	color: #942e2e;
+}
+.asset-dialog .metric-form label:has([type="checkbox"]) {
+	display: flex;
+	gap: 8px;
+}
+@media (max-width: 1050px) {
+	.asset-summary {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+	}
+}
+@media (max-width: 600px) {
+	.asset-panel .ops-filters {
+		display: grid;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		gap: 10px;
+	}
+	.asset-panel form,
+	.asset-panel .ops-filters > button {
+		grid-column: 1 / -1;
+	}
+	.asset-panel .ops-filters > button {
+		margin-left: 0;
+	}
+	.asset-summary article small {
+		font-size: 12px;
+	}
+	.asset-summary {
+		margin-bottom: 12px;
+	}
+	.asset-scroll th:first-child {
+		width: 116px;
+		min-width: 116px;
+		max-width: 116px;
+		box-shadow: 1px 0 var(--line);
+	}
+	.asset-scroll th,
+	.asset-scroll td {
+		padding: 12px 8px;
+	}
+}

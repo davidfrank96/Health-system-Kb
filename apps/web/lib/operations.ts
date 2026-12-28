@@ -142,7 +142,7 @@ async function resource(
 	if (!r) throw new HttpError(404, "not_found");
 	return r;
 }
-function paging(q: URLSearchParams, staff: Staff, path: string[]) {
+export function paging(q: URLSearchParams, staff: Staff, path: string[]) {
 	const limit = z.coerce
 			.number()
 			.int()
@@ -267,7 +267,7 @@ async function list(
 		totals,
 	};
 }
-function revision(req: Request) {
+export function revision(req: Request) {
 	return Number(
 		z
 			.string()

@@ -34,5 +34,10 @@ export const sections = [
 		name: "Settings & Integrations",
 		icon: "M3 7h8 M16 7h5 M3 17h3 M11 17h10 M11 4h5v6h-5z M6 14h5v6H6z",
 	},
+	{
+		slug: "asset-management",
+		name: "Asset Management",
+		icon: "M12 3 3 7.5v9L12 21l9-4.5v-9L12 3z M3 7.5l9 4.5 9-4.5 M12 12v9 M7.5 5.25l9 4.5",
+	},
 ] as const;
 export type Section = (typeof sections)[number]["slug"];

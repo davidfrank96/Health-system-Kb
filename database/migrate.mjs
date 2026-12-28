@@ -11,7 +11,8 @@ if (process.env.KBEAN_MIGRATION_APPROVED !== "yes")
 const v1Only = process.argv[2] === "--test-v1";
 const v3Only = process.argv[2] === "--test-v3";
 const v4Only = process.argv[2] === "--test-v4";
-if (v1Only || v3Only || v4Only) requireApprovedTest(process.env);
+const v5Only = process.argv[2] === "--test-v5";
+if (v1Only || v3Only || v4Only || v5Only) requireApprovedTest(process.env);
 const client = new pg.Client(connectionOptions(process.env, "migrator"));
 try {
 	await client.connect();
@@ -28,6 +29,7 @@ try {
 		"003_monitoring.sql",
 		"004_infrastructure.sql",
 		"005_operations.sql",
+		"006_assets.sql",
 	].entries()) {
 		const sql = await readFile(
 				new URL(`./migrations/${file}`, import.meta.url),
@@ -35,6 +37,7 @@ try {
 			),
 			version = index + 1;
 		if (
+			(v5Only && version > 5) ||
 			(v4Only && version > 4) ||
 			(v1Only && version > 1) ||
 			(v3Only && version > 3)
