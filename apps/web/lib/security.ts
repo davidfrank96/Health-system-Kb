@@ -52,7 +52,8 @@ export function settings() {
 	const local = process.env.KBEAN_LOCAL_FIXTURES === "1";
 	if (
 		local &&
-		(!["test", "development"].includes(process.env.KBEAN_DB_TIER ?? "") ||
+		((process.env.KBEAN_DB_MODE ?? "local") !== "local" ||
+			!["test", "development"].includes(process.env.KBEAN_DB_TIER ?? "") ||
 			process.env.KBEAN_DB_NAME !== `kbean_${process.env.KBEAN_DB_TIER}`)
 	)
 		throw new Error(
@@ -98,17 +99,28 @@ export async function boundedBytes(req: Request, max = 65536) {
 	if (!reader) throw new HttpError(400, "missing_body");
 	const chunks: Uint8Array[] = [];
 	let size = 0;
-	for (;;) {
-		const { done, value } = await reader.read();
-		if (done) break;
-		size += value.length;
-		if (size > max) {
-			await reader.cancel();
-			throw new HttpError(413, "body_too_large");
+	// One deadline for the entire upload; receiving a byte must not reset it.
+	let timer: ReturnType<typeof setTimeout> | undefined;
+	const deadline = new Promise<never>((_, reject) => {
+		timer = setTimeout(() => reject(new HttpError(408, "body_timeout")), 5000);
+	});
+	try {
+		for (;;) {
+			const { done, value } = await Promise.race([reader.read(), deadline]);
+			if (done) break;
+			size += value.length;
+			if (size > max) throw new HttpError(413, "body_too_large");
+			chunks.push(value);
 		}
-		chunks.push(value);
+		return Buffer.concat(chunks);
+	} catch (error) {
+		// Cancellation must not extend the request deadline.
+		void reader.cancel().catch(() => {});
+		throw error;
+	} finally {
+		clearTimeout(timer);
+		reader.releaseLock();
 	}
-	return Buffer.concat(chunks);
 }
 export async function boundedBody(req: Request, max = 65536) {
 	const bytes = await boundedBytes(req, max);

@@ -1,4 +1,5 @@
 "use client";
+import { fetchPrivate } from "./private-fetch";
 import { useState, useEffect } from "react";
 import {
 	csvHeader,
@@ -49,7 +50,7 @@ async function get<T>(url: string, signal: AbortSignal): Promise<T[]> {
 	const items: T[] = [];
 	let cursor: string | null = null;
 	do {
-		const r: Response = await fetch(
+		const r: Response = await fetchPrivate(
 			url + (cursor ? "&cursor=" + encodeURIComponent(cursor) : ""),
 			{ signal },
 		);
@@ -111,7 +112,7 @@ function History({ env, reading }: { env: string; reading: Series }) {
 		values = points?.map((p) => p.value ?? p.mean ?? NaN) ?? [],
 		max = Math.max(...values, 1);
 	return (
-		<section className="panel">
+		<section className="panel ops-panel">
 			<h2>{reading.metricName} history</h2>
 			<label>
 				Observation period{" "}
@@ -263,7 +264,7 @@ function Entry({
 							: {}),
 					})
 				: csv;
-			const r = await fetch(
+			const r = await fetchPrivate(
 				"/api/v1/metrics/" + (manual ? "snapshots" : "imports?" + q),
 				{ method: "POST", headers, body },
 			);
@@ -287,7 +288,7 @@ function Entry({
 		}
 	}
 	return (
-		<section className="panel">
+		<section className="panel ops-panel">
 			<h2>Record measurements</h2>
 			<label>
 				Entry method{" "}
@@ -496,7 +497,7 @@ export function Infrastructure({
 	}, [env, filter, revision]);
 	return (
 		<>
-			<section className="panel">
+			<section className="panel ops-panel">
 				<h2>Infrastructure readings</h2>
 				<label>
 					Filter provider{" "}
@@ -533,7 +534,7 @@ export function Infrastructure({
 										{r.permissionReviewed
 											? "Permissions reviewed"
 											: "Permissions unverified"}{" "}
-										· {r.costStatus} · Last synchronization{" "}
+										· {r.costStatus.replaceAll("_", " ")} · Last synchronization{" "}
 										{r.lastSuccessAt ?? "unavailable"}
 										{r.approvalExpiresAt && (
 											<> · Approval expires {r.approvalExpiresAt}</>
@@ -581,7 +582,7 @@ export function Infrastructure({
 									</button>
 									<p>
 										{data.services.find((s) => s.id === r.serviceId)?.name} ·{" "}
-										{r.provider} · {r.sourceMethod} · {r.quality}
+										{r.provider} · {r.sourceMethod.replaceAll("_", " ")} · {r.quality}
 									</p>
 									<small>
 										Observed {r.observedAt} · Ingested {r.ingestedAt} ·{" "}

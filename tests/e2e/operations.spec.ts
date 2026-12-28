@@ -203,6 +203,12 @@ test("incident history, future maintenance revisions and report CSV work in the 
 			.filter({ has: page.getByRole("heading", { name: w, exact: true }) })
 			.getByText(/Cancelled/),
 	).toBeVisible();
+	await page.goto("/application-status");
+	await expect(
+		page
+			.locator("article")
+			.filter({ has: page.getByRole("heading", { name: w, exact: true }) }),
+	).toContainText("Fixture infrastructure");
 	await page.goto("/reports-history");
 	for (const period of ["weekly", "monthly", "daily"]) {
 		await page.getByLabel("Report period").selectOption(period);

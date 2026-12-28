@@ -3,10 +3,66 @@ import { expect, test } from "@playwright/test";
 import { login } from "../support/login";
 import { sections } from "../../apps/web/components/sections";
 
+test("long service labels remain readable inside monitoring cards at narrow, tablet and desktop widths", async ({
+	page,
+	baseURL,
+}) => {
+	await login(page, "admin");
+	const name = `Audit${crypto.randomUUID().replaceAll("-", "")}${"X".repeat(80)}`;
+	const me = await page.request.get("/api/v1/me");
+	const created = await page.request.post("/api/v1/services", {
+		headers: {
+			origin: baseURL ?? "",
+			"X-CSRF-Token": me.headers()["x-csrf-token"],
+			"Idempotency-Key": crypto.randomUUID(),
+		},
+		data: {
+			name,
+			owner: "Fixture",
+			product: "Audit",
+			evidenceReference: "Synthetic layout test",
+			environment: "development",
+			criticality: "normal",
+		},
+	});
+	expect(created.status()).toBe(201);
+	await page.goto("/application-status");
+	const row = page
+		.locator(".monitor-row")
+		.filter({ has: page.getByRole("button", { name, exact: true }) });
+	await expect(row).toBeVisible();
+	for (const width of [320, 360, 768, 1440]) {
+		await page.setViewportSize({ width, height: 900 });
+		expect(await row.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(
+			true,
+		);
+		expect(
+			await page.evaluate(
+				() => document.documentElement.scrollWidth <= innerWidth,
+			),
+		).toBe(true);
+		const label = row.getByRole("button", { name, exact: true });
+		const box = await label.boundingBox();
+		if (!box) throw new Error("Service label has no visible box");
+		expect(box.x + box.width).toBeLessThanOrEqual(width);
+	}
+});
+
 test("authorized staff can navigate seven private sections at the configured viewport", async ({
 	page,
 }) => {
 	await login(page, "viewer");
+	await page.goto("/overview");
+	await expect(
+		page.getByRole("button", { name: "Fixture Healthy", exact: true }),
+	).toBeVisible();
+	// Start on the skip link; Next may restore a different initial focus on navigation.
+	await page.getByRole("link", { name: "Skip to content" }).focus();
+	await expect(
+		page.getByRole("link", { name: "Skip to content" }),
+	).toBeFocused();
+	await page.keyboard.press("Enter");
+	await expect(page.getByRole("main")).toBeFocused();
 	for (const section of sections) {
 		await page
 			.getByRole("navigation", { name: "Workspace" })
@@ -15,6 +71,19 @@ test("authorized staff can navigate seven private sections at the configured vie
 		await expect(
 			page.getByRole("heading", { name: section.name, exact: true }),
 		).toBeVisible();
+		await expect
+			.poll(() =>
+				page.getByRole("navigation", { name: "Workspace" }).evaluate((nav) => {
+					const active = nav.querySelector('[aria-current="page"]');
+					if (!active) return false;
+					const container = nav.getBoundingClientRect(),
+						link = active.getBoundingClientRect();
+					return (
+						link.left >= container.left - 1 && link.right <= container.right + 1
+					);
+				}),
+			)
+			.toBe(true);
 		expect(
 			await page.evaluate(
 				() => document.documentElement.scrollWidth <= innerWidth,

@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
 set -euo pipefail
 umask 077
-mode=${1:?Expected local, integration, browser, or verify}
+mode=${1:?Expected local, review, integration, browser, or verify}
 shift
-case "$mode" in local) tier=development;; integration|browser|verify|monitoring) tier=test;; *) exit 2;; esac
+case "$mode" in local) tier=development;; review|integration|browser|verify|monitoring) tier=test;; *) exit 2;; esac
 # Prefer Postgres.app; a compatible native distribution on PATH is also supported.
 for bindir in "/Applications/Postgres.app/Contents/Versions/18/bin" "$HOME/Applications/Postgres.app/Contents/Versions/18/bin"; do
   if [[ -x "$bindir/initdb" ]]; then export PATH="$bindir:$PATH"; break; fi
@@ -84,6 +84,7 @@ if [[ "$tier" == test ]]; then
 fi
 case "$mode" in
   local) fixture node tests/support/local-stack.mjs local;;
+  review) fixture node tests/support/local-stack.mjs review;;
   monitoring) fixture node jobs/check.mjs --fixtures;;
   integration) fixture vitest run tests/integration;;
   browser) fixture node tests/support/local-stack.mjs browser "$@";;

@@ -22,6 +22,8 @@ corepack pnpm local
 
 Open the app at the printed loopback address on port 3000. The local issuer offers synthetic admin, operator and viewer identities and rejection fixtures. All roles can read their assigned environment. Only admin can create/edit inventory. The endpoint registry and job remain inactive. Ctrl-C stops the processes. Rebuild after changing application source before running the production-build browser suites or restarting this preview.
 
+For hands-on review without changing the persistent development database, run `corepack pnpm review` after building. It creates a separate disposable PostgreSQL cluster, migrates it, seeds controlled monitoring/infrastructure fixtures, and prints a random loopback port. Choose a synthetic staff identity. Ctrl-C stops the app/issuer/database and deletes the temporary cluster. No cloud integration is enabled.
+
 ## Data, credentials and migrations
 
 The launcher creates the development data directory and random role passwords under ignored `.local/postgres18/` with owner-only permissions. It opens a private, short-lived socket and disables TCP. It creates a login per purpose and applies migrations before starting the app. It passes only web connection settings, OIDC configuration and an ephemeral session key to the app. Fixture accounts from a completed session are disabled. Use synthetic data only.
@@ -30,6 +32,7 @@ Most development requires no environment file. For separate native scripts, prov
 
 | Setting | Accepted local value |
 | --- | --- |
+| KBEAN_DB_MODE | Omit or set `local`; managed settings have a separate approval/configuration gate |
 | KBEAN_DB_TIER / KBEAN_DB_NAME | development / kbean_development or test / kbean_test |
 | KBEAN_DB_HOST / KBEAN_DB_PORT | Absolute Unix socket directory or literal loopback; default port 5432 |
 | KBEAN_DB_USER / KBEAN_DB_PASSWORD | kbean_development_web or kbean_test_web and that restricted identity's password |
@@ -43,7 +46,7 @@ The launcher automatically applies the same versioned migrations used by the sta
 KBEAN_MIGRATION_APPROVED=yes corepack pnpm db:migrate
 ```
 
-The migration login owns the database/schema, and has no cluster administration privileges. The runtime login has only the grants in the SQL migrations. The owner controls CONNECT privileges, bootstrap access and issuer/subject membership. The optional offline `db:approve <subject> <email> <environment> <role>` command records an explicitly approved Google identity; normal local work uses the synthetic issuer. No credentials belong in source, client code or command output. Connection validation rejects production tiers and remote hosts. DigitalOcean App Platform and Managed PostgreSQL remain future deployment targets.
+The migration login owns the database/schema, and has no cluster administration privileges. The runtime login has only the grants in the SQL migrations. The owner controls CONNECT privileges, bootstrap access and issuer/subject membership. The optional offline `db:approve <subject> <email> <environment> <role>` command records an explicitly approved Google identity; normal local work uses the synthetic issuer. No credentials belong in source, client code or command output. Local connection validation rejects production tiers and remote hosts. [Managed PostgreSQL settings](managed-postgresql.md) are prepared behind explicit approval, verified TLS and separate identities; no DigitalOcean connection has been made. Bootstrap, reset and automated tests refuse managed mode.
 
 ## Run, reset and recover
 

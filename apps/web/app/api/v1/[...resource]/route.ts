@@ -8,7 +8,7 @@ import {
 	statusOverview,
 	statusHistory,
 } from "../../../../lib/monitoring";
-import type { NextRequest } from "next/server";
+import { NextRequest } from "next/server";
 import { z } from "zod";
 import { staffFor } from "../../../../lib/auth";
 import { db, transaction } from "../../../../lib/db";
@@ -20,6 +20,7 @@ import {
 } from "../../../../lib/inventory";
 import {
 	boundedBody,
+	boundedBytes,
 	environment,
 	guardWrite,
 	HttpError,
@@ -43,15 +44,19 @@ async function handle(req: NextRequest, { params }: Args) {
 			return await webhook(req, headers);
 		const token = req.cookies.get(sessionName)?.value ?? "";
 		if (!token) throw new HttpError(401, "session_required");
-		// A slow read must not hold the last_seen update lock for this session.
-		// Mutations keep authorization and the write in the same transaction.
-		const reader =
-			req.method === "GET"
-				? await transaction((c) => staffFor(c, token))
-				: undefined;
-		if (reader === null) throw new HttpError(401, "session_required");
+		// Authenticate before buffering, but release all DB locks during upload.
+		const reader = await transaction((c) => staffFor(c, token));
+		if (!reader) throw new HttpError(401, "session_required");
+		actor = reader.id;
+		if (req.method !== "GET") {
+			guardWrite(req, token, req.headers.get("X-CSRF-Token"));
+			// The largest route is the 256 KiB CSV import. Each handler retains its
+			// smaller limit and validates input before writing.
+			req = new NextRequest(req, { body: await boundedBytes(req, 262144) });
+		}
 		return await transaction(async (c) => {
-			const staff = reader ?? (await staffFor(c, token));
+			// Recheck membership/revocation inside the mutation transaction.
+			const staff = req.method === "GET" ? reader : await staffFor(c, token);
 			if (!staff) throw new HttpError(401, "session_required");
 			actor = staff.id;
 			if (

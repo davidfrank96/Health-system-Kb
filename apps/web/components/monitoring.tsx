@@ -1,4 +1,5 @@
 "use client";
+import { fetchPrivate } from "./private-fetch";
 import { useEffect, useState, type FormEvent } from "react";
 import type {
 	Endpoint,
@@ -24,12 +25,8 @@ function useData<T>(url: string, request: object) {
 		const abort = new AbortController();
 		setData(null);
 		setError("");
-		fetch(url, { cache: "no-store", signal: abort.signal })
+		fetchPrivate(url, { cache: "no-store", signal: abort.signal })
 			.then(async (r) => {
-				if (r.status === 401) {
-					window.location.replace("/login");
-					return;
-				}
 				if (!r.ok)
 					throw new Error(
 						r.status === 403
@@ -572,7 +569,7 @@ function EndpointForm({
 			clearMs: Number(form.get("clearMs")),
 		};
 		try {
-			const response = await fetch(
+			const response = await fetchPrivate(
 				`/api/v1/endpoints${existing ? `/${existing.id}` : ""}`,
 				{
 					method: existing ? "PATCH" : "POST",
@@ -585,10 +582,6 @@ function EndpointForm({
 					body: JSON.stringify(body),
 				},
 			);
-			if (response.status === 401) {
-				window.location.replace("/login");
-				return;
-			}
 			if (!response.ok) {
 				const problem = await response.json();
 				setError(

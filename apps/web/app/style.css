@@ -26,7 +26,8 @@ body {
 button,
 a,
 input,
-select {
+select,
+textarea {
 	font: inherit;
 }
 a {
@@ -47,7 +48,9 @@ button:disabled {
 button:focus-visible,
 a:focus-visible,
 input:focus-visible,
-select:focus-visible {
+select:focus-visible,
+textarea:focus-visible,
+summary:focus-visible {
 	outline: 3px solid #308a87;
 	outline-offset: 3px;
 }
@@ -315,6 +318,10 @@ h3 {
 }
 .records li:last-child {
 	border: 0;
+}
+.monitor-row > div {
+	min-width: 0;
+	overflow-wrap: anywhere;
 }
 .records li > div {
 	flex: 1;
@@ -725,14 +732,11 @@ button.service-link {
 	.endpoint-detail dl {
 		grid-template-columns: 90px 1fr;
 	}
-	.history {
-		padding: 16px;
-	}
 }
 
 .history,
 .monitor-settings {
-	padding: 24px;
+	padding: clamp(16px, 3vw, 24px);
 }
 .history > .panel-head,
 .monitor-settings > .panel-head {

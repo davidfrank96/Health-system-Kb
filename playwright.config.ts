@@ -6,6 +6,7 @@ export default defineConfig({
 	testMatch: approved
 		? [
 				"**/auth.spec.ts",
+				"**/request-lifetime.spec.ts",
 				"**/dashboard.spec.ts",
 				"**/monitoring.spec.ts",
 				"**/infrastructure.spec.ts",

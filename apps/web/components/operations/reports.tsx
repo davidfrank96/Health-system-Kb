@@ -1,4 +1,5 @@
 "use client";
+import { fetchPrivate } from "../private-fetch";
 import { useMemo, useState } from "react";
 import { Field, State, useRead } from "./shared";
 type Row = {
@@ -126,7 +127,7 @@ export function Reports({ env }: { env: string }) {
 						type="button"
 						onClick={async () => {
 							try {
-								const r = await fetch("/api/v1/reports/export?" + query);
+								const r = await fetchPrivate("/api/v1/reports/export?" + query);
 								if (!r.ok) throw Error();
 								const url = URL.createObjectURL(await r.blob()),
 									a = document.createElement("a");

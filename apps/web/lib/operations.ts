@@ -68,24 +68,14 @@ const windowInput = z.strictObject({
 	startsAt: z.iso.datetime(),
 	endsAt: z.iso.datetime(),
 });
-export function canTransition(
-	from: z.infer<typeof state>,
-	to: z.infer<typeof state>,
-) {
-	return (
-		from !== "resolved" &&
-		(from === to ||
-			to === "resolved" ||
-			to === "investigating" ||
-			from === "investigating" ||
-			(from === "identified" && to === "monitoring") ||
-			(from === "monitoring" && to === "identified"))
-	);
+export function canUpdateIncident(status: z.infer<typeof state>) {
+	// Active incidents can move to any validated state; resolved ones are final.
+	return status !== "resolved";
 }
 const incidentCols =
 	'id,service_id AS "serviceId",environment,title,severity,owner_name AS owner,created_by AS "createdBy",created_at AS "createdAt",started_at AS "startedAt",updated_at AS "updatedAt",resolved_at AS "resolvedAt",version,status';
 const windowCols =
-	'id,service_id AS "serviceId",environment,title,coalesce(reason,approval_reference) AS reason,starts_at AS "startsAt",ends_at AS "endsAt",cancelled_at AS "cancelledAt",version';
+	'id,service_id AS "serviceId",(SELECT name FROM services WHERE services.id=maintenance_windows.service_id) AS "serviceName",environment,title,coalesce(reason,approval_reference) AS reason,starts_at AS "startsAt",ends_at AS "endsAt",cancelled_at AS "cancelledAt",version';
 async function checkService(c: PoolClient, id: string, env: Environment) {
 	if (
 		!(
@@ -414,7 +404,7 @@ export async function operationsRoute(
 			async () => {
 				if (r.version !== rev) throw new HttpError(409, "revision_conflict");
 				if (
-					!canTransition(r.status, b.status) ||
+					!canUpdateIncident(r.status) ||
 					Date.parse(b.occurredAt) < +new Date(r.updatedAt) ||
 					Date.parse(b.occurredAt) > Date.now()
 				)

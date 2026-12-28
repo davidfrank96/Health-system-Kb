@@ -81,10 +81,11 @@ test("exact UTF-8 bytes, event identity, active key and timestamp are authentica
 	expect(() => verifySignature(h, raw, settings, +now)).toThrow();
 });
 test("incident transitions, UTC report windows and spreadsheet cells", async () => {
-	const { canTransition } = await import("../../apps/web/lib/operations");
+	const { canUpdateIncident } = await import("../../apps/web/lib/operations");
 	const { reportPeriod, csvCell } = await import("../../apps/web/lib/reports");
-	expect(canTransition("monitoring", "resolved")).toBe(true);
-	expect(canTransition("resolved", "investigating")).toBe(false);
+	for (const status of ["investigating", "identified", "monitoring"] as const)
+		expect(canUpdateIncident(status)).toBe(true);
+	expect(canUpdateIncident("resolved")).toBe(false);
 	const start = new Date(+now - 7 * 86400000);
 	start.setUTCHours(0, 0, 0, 0);
 	const q = new URLSearchParams({

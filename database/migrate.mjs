@@ -7,7 +7,7 @@ import {
 	requireApprovedTest,
 } from "./connection.mjs";
 if (process.env.KBEAN_MIGRATION_APPROVED !== "yes")
-	throw new Error("Set explicit approval for this development/test migration.");
+	throw new Error("Set explicit approval for this database migration.");
 const v1Only = process.argv[2] === "--test-v1";
 const v3Only = process.argv[2] === "--test-v3";
 const v4Only = process.argv[2] === "--test-v4";
@@ -55,7 +55,7 @@ try {
 		);
 	}
 	await client.query("COMMIT");
-	console.log("Development/test migrations are current.");
+	console.log("Database migrations are current.");
 } finally {
 	await client.end();
 }
