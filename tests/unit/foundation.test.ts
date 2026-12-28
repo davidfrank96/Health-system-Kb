@@ -71,7 +71,7 @@ test("bounded bodies refuse oversize content and malformed UTF-8", async () => {
 		status: 400,
 	});
 });
-test("database options refuse cloud hosts, production and incorrect identities", () => {
+test("local database options refuse cloud hosts, production and incorrect identities", () => {
 	const env = {
 		KBEAN_DB_TIER: "test",
 		KBEAN_DB_HOST: "/tmp/kbean-fixture",

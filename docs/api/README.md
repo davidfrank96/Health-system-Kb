@@ -12,6 +12,8 @@ Viewer reads permitted environments; Operator additionally imports metrics/QA an
 
 All private responses no-store; server-side route/data authorization, not UI checks, prevents leakage including Next.js server rendering. Browser mutations require Origin+CSRF and actor/route-scoped Idempotency-Key; body conflicts return 409 and identical retries return the original result. Retain general mutation identity >=24h on associated entity/audit, import/QA identities for their documented record lifetime. Revision-bearing updates require quoted If-Match and reject stale versions. No generic job queue is implied.
 
+Uploads have a five-second total body deadline (408 `body_timeout`). Browser writes retain authentication, CSRF and transaction-level authorization checks. Route-specific size caps are unchanged.
+
 ## Validation
 
 Closed JSON schemas reject extra fields. Limits: ordinary body 64 KiB, QA 128 KiB, CSV 256 KiB/500 rows. Validate UTF-8, numeric finiteness, known descriptor/unit/aggregation, UUIDs, scope and UTC RFC 3339 dates. start<end; observedAt <=now+2m; manual history no older than 30d. Counts nonnegative; flaky subset; QA status/count consistency and completion>=start. Sample counts reconcile with eligible slots and maintenance policy; null ratios have reasons. OpenAPI does not enforce every cross-field rule; implement and test them explicitly.

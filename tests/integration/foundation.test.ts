@@ -4,6 +4,10 @@ test("migrations are current and web cannot administer identities or bypass inve
 	const c = await testClient("migrator");
 	try {
 		expect(
+			(await c.query("SHOW idle_in_transaction_session_timeout")).rows[0]
+				.idle_in_transaction_session_timeout,
+		).toBe("10s");
+		expect(
 			(await c.query("SELECT version FROM schema_migrations ORDER BY version"))
 				.rows,
 		).toEqual([

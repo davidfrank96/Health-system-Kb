@@ -198,6 +198,12 @@ paths:
       - $ref: '#/components/parameters/Csrf'
       - $ref: '#/components/parameters/Key'
       responses:
+        '408':
+          description: The five-second total upload deadline expired; no requested data change was committed.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
         '201':
           description: Successful local response
           content:
@@ -380,6 +386,12 @@ paths:
       - $ref: '#/components/parameters/Csrf'
       - $ref: '#/components/parameters/Key'
       responses:
+        '408':
+          description: The five-second total upload deadline expired; no requested data change was committed.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
         '200':
           description: Successful local response
           content:
@@ -567,6 +579,12 @@ paths:
       - $ref: '#/components/parameters/Csrf'
       - $ref: '#/components/parameters/Key'
       responses:
+        '408':
+          description: The five-second total upload deadline expired; no requested data change was committed.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
         '201':
           description: Successful local response
           content:
@@ -663,6 +681,12 @@ paths:
       - $ref: '#/components/parameters/Csrf'
       - $ref: '#/components/parameters/Key'
       responses:
+        '408':
+          description: The five-second total upload deadline expired; no requested data change was committed.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
         '200':
           description: Successful local response
           content:
@@ -1376,6 +1400,12 @@ paths:
       - $ref: '#/components/parameters/Csrf'
       - $ref: '#/components/parameters/Key'
       responses:
+        '408':
+          description: The five-second total upload deadline expired; no requested data change was committed.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
         '201':
           description: Successful local response
           content:
@@ -1479,6 +1509,12 @@ paths:
           pattern: ^[a-f0-9]{64}$
         description: Required when dryRun=false; compare normalized content and authorization again.
       responses:
+        '408':
+          description: The five-second total upload deadline expired; no requested data change was committed.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
         '200':
           description: Successful local response
           content:
@@ -1661,6 +1697,12 @@ paths:
       - $ref: '#/components/parameters/Csrf'
       - $ref: '#/components/parameters/Key'
       responses:
+        '408':
+          description: The five-second total upload deadline expired; no requested data change was committed.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
         '200':
           description: Successful local response
           content:
@@ -1842,6 +1884,12 @@ paths:
       - $ref: '#/components/parameters/Csrf'
       - $ref: '#/components/parameters/Key'
       responses:
+        '408':
+          description: The five-second total upload deadline expired; no requested data change was committed.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
         '201':
           description: Successful response
           content:
@@ -2026,6 +2074,12 @@ paths:
       - $ref: '#/components/parameters/Csrf'
       - $ref: '#/components/parameters/Key'
       responses:
+        '408':
+          description: The five-second total upload deadline expired; no requested data change was committed.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
         '200':
           description: Successful response
           content:
@@ -2207,6 +2261,12 @@ paths:
       - $ref: '#/components/parameters/Csrf'
       - $ref: '#/components/parameters/Key'
       responses:
+        '408':
+          description: The five-second total upload deadline expired; no requested data change was committed.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
         '201':
           description: Successful response
           content:
@@ -2302,6 +2362,12 @@ paths:
       - $ref: '#/components/parameters/Csrf'
       - $ref: '#/components/parameters/Key'
       responses:
+        '408':
+          description: The five-second total upload deadline expired; no requested data change was committed.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
         '200':
           description: Successful response
           content:
@@ -2490,6 +2556,12 @@ paths:
       - $ref: '#/components/parameters/Csrf'
       - $ref: '#/components/parameters/Key'
       responses:
+        '408':
+          description: The five-second total upload deadline expired; no requested data change was committed.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
         '200':
           description: Same normalized run already stored
           content:
@@ -2607,6 +2679,12 @@ paths:
         required: true
         schema: *id001
       responses:
+        '408':
+          description: The five-second total upload deadline expired; no requested data change was committed.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
         '200':
           description: Existing identical committed run; no new records
           content:
@@ -4438,6 +4516,7 @@ components:
       properties:
         id: *id001
         serviceId: *id001
+        serviceName: {type: string}
         environment: *id003
         title:
           type: string
@@ -4452,6 +4531,7 @@ components:
       required:
       - id
       - serviceId
+      - serviceName
       - environment
       - title
       - startsAt

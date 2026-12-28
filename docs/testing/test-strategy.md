@@ -2,6 +2,8 @@
 
 Use this strategy during every implementation milestone. Current executed evidence and the open product checks are in the [Phase 01 report](../reports/phase-01-report.md).
 
+Latest cross-phase review: [server-readiness audit](../reports/server-readiness-audit.md). The authenticated regression verifies HTTP timeout handling and continued session availability. TLS tests perform real local handshakes; they do not prove a DigitalOcean database connection. `corepack pnpm review` starts a seeded disposable database and the built app for hands-on responsive checks. Keep generated sessions/traces under ignored `output/`; retain only reviewed synthetic screenshots as evidence.
+
 | Layer | Tool/target | Required proof |
 | --- | --- | --- |
 | Unit | Vitest domain functions | Sample counts/maintenance/unknowns, confirmation, freshness, units, import validation, cost-gate decisions |

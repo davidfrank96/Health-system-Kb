@@ -1,4 +1,5 @@
 "use client";
+import { fetchPrivate } from "../private-fetch";
 import {
 	useEffect,
 	useRef,
@@ -19,7 +20,7 @@ export function useRead<T>(path: string | null, revision = 0) {
 	useEffect(() => {
 		if (!path) return;
 		const abort = new AbortController();
-		fetch("/api/v1/" + path, { signal: abort.signal, cache: "no-store" })
+		fetchPrivate("/api/v1/" + path, { signal: abort.signal, cache: "no-store" })
 			.then(async (r) => {
 				if (!r.ok)
 					throw Error(
@@ -76,7 +77,7 @@ export function useMutation(csrf: string, onSave: () => void) {
 		working(true);
 		set("");
 		try {
-			const r = await fetch("/api/v1/" + path, {
+			const r = await fetchPrivate("/api/v1/" + path, {
 				method,
 				headers: {
 					"Content-Type": "application/json",
@@ -150,7 +151,7 @@ export function useServices(env: string) {
 			const result: Service[] = [];
 			let cursor: string | null = null;
 			do {
-				const response: Response = await fetch(
+				const response: Response = await fetchPrivate(
 					"/api/v1/" +
 						path +
 						(cursor ? "&cursor=" + encodeURIComponent(cursor) : ""),

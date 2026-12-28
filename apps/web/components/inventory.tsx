@@ -1,18 +1,16 @@
 "use client";
-import Link from "next/link";
+import { fetchPrivate } from "./private-fetch";
 import { useEffect, useState, type FormEvent } from "react";
 import type { Service, ServiceInput } from "../lib/inventory";
 import type { Environment } from "../lib/security";
-import type { Section } from "./sections";
 
 type Page = { items: Service[]; nextCursor: string | null };
 type Props = {
 	env: Environment;
-	section: Section;
 	admin: boolean;
 	csrf: string;
 };
-export function Inventory({ env, section, admin, csrf }: Props) {
+export function Inventory({ env, admin, csrf }: Props) {
 	const [page, setPage] = useState<Page | null>(null),
 		[error, setError] = useState("");
 	const [request, setRequest] = useState<{ cursor: string | null }>({
@@ -27,15 +25,11 @@ export function Inventory({ env, section, admin, csrf }: Props) {
 		const query = new URLSearchParams({ environment: env });
 		const { cursor: after } = request;
 		if (after) query.set("cursor", after);
-		fetch(`/api/v1/services?${query}`, {
+		fetchPrivate(`/api/v1/services?${query}`, {
 			cache: "no-store",
 			signal: abort.signal,
 		})
 			.then(async (response) => {
-				if (response.status === 401) {
-					window.location.replace("/login");
-					return;
-				}
 				if (!response.ok)
 					throw new Error(
 						response.status === 403
@@ -51,48 +45,22 @@ export function Inventory({ env, section, admin, csrf }: Props) {
 		return () => abort.abort();
 	}, [env, request]);
 	const { cursor } = request;
-	const manage = section === "settings-integrations" && admin;
 	return (
 		<>
-			{section === "overview" && (
-				<div className="summary-grid">
-					<article>
-						<small>Service inventory</small>
-						<strong>
-							{page
-								? page.items.length + (page.nextCursor || cursor ? "+" : "")
-								: "—"}
-						</strong>
-						<span>Registered services</span>
-					</article>
-					<article>
-						<small>Availability</small>
-						<strong>Unknown</strong>
-						<span>No observations recorded</span>
-					</article>
-					<article>
-						<small>Monitoring job</small>
-						<strong>Disabled</strong>
-						<span>Live checks are off</span>
-					</article>
+			<section className="integration">
+				<div>
+					<h2>Provider integrations</h2>
+					<p>Automatic collection is disabled for all providers.</p>
 				</div>
-			)}
-			{section === "settings-integrations" && (
-				<section className="integration">
-					<div>
-						<h2>Provider integrations</h2>
-						<p>Automatic collection is disabled for all providers.</p>
-					</div>
-					<span className="pill">Disabled</span>
-				</section>
-			)}
+				<span className="pill">Disabled</span>
+			</section>
 			<section className="panel">
 				<div className="panel-head">
 					<div>
 						<p className="overline">{env}</p>
 						<h2>Service inventory</h2>
 					</div>
-					{manage ? (
+					{admin && (
 						<button
 							className="primary"
 							type="button"
@@ -103,18 +71,9 @@ export function Inventory({ env, section, admin, csrf }: Props) {
 						>
 							Add service
 						</button>
-					) : (
-						section === "overview" && (
-							<Link
-								className="action"
-								href={`/application-status?environment=${env}`}
-							>
-								Application status →
-							</Link>
-						)
 					)}
 				</div>
-				{edit && manage && (
+				{edit && admin && (
 					<ServiceForm
 						key={edit === "new" ? "new" : edit.id}
 						record={edit}
@@ -151,14 +110,6 @@ export function Inventory({ env, section, admin, csrf }: Props) {
 						</span>
 						<strong>No services registered</strong>
 						<p>Service records for {env} will appear here.</p>
-						{admin && !manage && (
-							<Link
-								className="action"
-								href={`/settings-integrations?environment=${env}`}
-							>
-								Manage inventory →
-							</Link>
-						)}
 					</div>
 				) : (
 					<ul className="records">
@@ -171,7 +122,7 @@ export function Inventory({ env, section, admin, csrf }: Props) {
 									</small>
 								</div>
 								<span className="pill">Unverified</span>
-								{manage && (
+								{admin && (
 									<button
 										type="button"
 										aria-label={`Edit ${s.name}`}
@@ -249,7 +200,7 @@ function ServiceForm({
 				"Idempotency-Key": requestKey,
 			};
 			if (existing) headers["If-Match"] = `"${existing.version}"`;
-			const result = await fetch(
+			const result = await fetchPrivate(
 				`/api/v1/services${existing ? `/${existing.id}` : ""}`,
 				{
 					method: existing ? "PATCH" : "POST",
@@ -257,10 +208,6 @@ function ServiceForm({
 					body: JSON.stringify(body),
 				},
 			);
-			if (result.status === 401) {
-				window.location.replace("/login");
-				return;
-			}
 			if (!result.ok) {
 				const { code } = await result.json();
 				setError(

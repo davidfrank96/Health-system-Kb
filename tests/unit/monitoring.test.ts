@@ -18,6 +18,7 @@ import {
 } from "../../monitoring/probe.mjs";
 const env = {
 	KBEAN_DB_TIER: "test",
+	KBEAN_DB_HOST: "127.0.0.1",
 	KBEAN_DB_NAME: "kbean_test",
 	KBEAN_TEST_APPROVED: "yes",
 };

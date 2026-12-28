@@ -27,6 +27,7 @@ type Incident = {
 type Window = {
 	id: string;
 	serviceId: string;
+	serviceName: string;
 	title: string;
 	reason: string;
 	startsAt: string;
@@ -101,7 +102,8 @@ function Timeline({
 							<strong>{u.status}</strong>
 							<p>{u.message}</p>
 							<small>
-								Staff statement · {u.occurredAt} · Author {u.actor}
+								Staff statement · {u.occurredAt} · Recorded {u.recordedAt} ·
+								Author {u.actor}
 							</small>
 							{u.evidence.map((v, i) => (
 								<p key={String(i)}>
@@ -204,9 +206,7 @@ export function Maintenance({
 						<article key={w.id}>
 							<h3>{w.title}</h3>
 							<p>
-								{services.find((s) => s.id === w.serviceId)?.name ??
-									w.serviceId}{" "}
-								·{" "}
+								{w.serviceName} ·{" "}
 								{w.cancelledAt
 									? "Cancelled"
 									: Date.parse(w.startsAt) > Date.now()

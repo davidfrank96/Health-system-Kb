@@ -12,6 +12,7 @@ import { startIssuer } from "./issuer.mjs";
 
 import { monitoringFixture } from "./monitoring-fixture.mjs";
 const interactive = process.argv[2] === "local";
+const review = process.argv[2] === "review";
 const owner = interactive
 	? new pg.Client(connectionOptions(process.env, "migrator"))
 	: await testClient("migrator");
@@ -130,7 +131,7 @@ try {
 		await delay(100);
 	}
 	if (!ready) throw new Error("Local app did not become ready");
-	if (interactive) {
+	if (interactive || review) {
 		console.log(`Local development workspace: ${origin}`);
 		await stopped;
 	} else {

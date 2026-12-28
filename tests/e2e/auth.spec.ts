@@ -2,6 +2,52 @@ import { expect, test } from "@playwright/test";
 import { testClient } from "../support/approved-db.mjs";
 import { createHash } from "node:crypto";
 import { login } from "../support/login";
+
+for (const section of [
+	"qa-security",
+	"infrastructure-health",
+	"reports-history",
+]) {
+	test(`expired sessions recover to sign-in from ${section}`, async ({
+		page,
+	}) => {
+		await login(page, "viewer");
+		await page.goto(`/${section}`);
+		if (section === "reports-history")
+			await expect(
+				page.getByRole("button", { name: "Download private CSV" }),
+			).toBeVisible();
+		else if (section === "qa-security")
+			await expect(page.getByText(/runs ·.*passed runs/)).toBeVisible();
+		else
+			await expect(
+				page.getByText("Loading infrastructure readings…"),
+			).toHaveCount(0);
+		const token = (await page.context().cookies()).find(
+			(c) => c.name === "__Host-kbean_session",
+		)?.value;
+		if (!token) throw new Error("Missing fixture session");
+		const c = await testClient("migrator");
+		try {
+			await c.query(
+				"UPDATE sessions SET expires_at=now()-interval '1 second' WHERE token_hash=$1",
+				[createHash("sha256").update(token).digest("hex")],
+			);
+		} finally {
+			await c.end();
+		}
+		if (section === "qa-security")
+			await page.getByRole("button", { name: "Refresh QA results" }).click();
+		else if (section === "infrastructure-health")
+			await page.getByLabel("Filter provider").selectOption("gcp");
+		else
+			await page.getByRole("button", { name: "Download private CSV" }).click();
+		await expect(page).toHaveURL(/\/login$/);
+		await expect(
+			page.getByRole("heading", { name: "Staff sign in" }),
+		).toBeVisible();
+	});
+}
 test("anonymous requests and a forged callback fail closed", async ({
 	page,
 	request,

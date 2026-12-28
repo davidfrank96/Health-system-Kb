@@ -1,6 +1,8 @@
 // Called only by the project-owned local/CI launcher, with isolated bootstrap credentials.
 import pg from "pg";
 import { connectionOptions, checkVersion } from "./connection.mjs";
+if ((process.env.KBEAN_DB_MODE ?? "local") !== "local")
+	throw new Error("Local bootstrap cannot operate on a managed database.");
 const web = connectionOptions(process.env),
 	migrator = connectionOptions(process.env, "migrator");
 const admin = new pg.Client({

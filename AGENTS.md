@@ -1,6 +1,6 @@
 # Repository instructions
 
-**Current scope.** PR #3 merged Phase 03 at 4156c0b after hosted CI passed. Phase 04 local QA, incident, maintenance and reporting work is authorized on phase-04/qa-incidents-reports. Publication, live integrations and deployment require separate approval.
+**Current scope.** Phase 04 is merged at 6f50bb6. The owner authorized a server-readiness audit and surgical local fixes on `audit/server-readiness`. Follow the [audit plan](harness/build/server-readiness-audit.md). Publication of these changes, live integrations, provisioning and deployment require separate approval.
 
 ## Git review workflow
 
@@ -27,3 +27,5 @@ Before any phase closes, reconcile its acceptance criteria against executed evid
 ## Database decision (Phase 01 onward)
 
 Use native PostgreSQL 18 for development and automated database tests. Prefer Postgres.app on macOS and match the server major version in CI. Run the application against a persistent development database and run writes/tests against a separate disposable test database with separate identities. Use private sockets or loopback and environment-based credentials. Keep bootstrap and migration permissions outside the web process. Never run tests against production. Use an isolated PostgreSQL service on the GitHub-hosted runner. Local Docker and Docker Compose are outside this workflow. Keep providers mocked or disabled, and keep DigitalOcean disconnected until separately authorized. [Database setup and reset](docs/database/local-development.md).
+
+Managed-database connection code is prepared, not enabled: explicit managed mode/approval, DigitalOcean hostname, a supplied CA and hostname verification are mandatory. Never use fixture identity, bootstrap or destructive test/reset commands against it. Keep development/staging/production databases and purpose-specific roles separate. See [server configuration](docs/database/managed-postgresql.md). `pnpm review` provides a disposable, seeded local review session without changing persistent development data.

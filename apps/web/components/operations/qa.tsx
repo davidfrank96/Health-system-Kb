@@ -55,15 +55,19 @@ export function QA({ env, csrf, write }: Props) {
 			"qa/runs?" + q,
 			revision,
 		),
-		m = useMutation(csrf, () => {
-			setAsOf(Date.now() + 120000);
-			refresh((n) => n + 1);
-			page(null);
-		});
+		m = useMutation(csrf, reload);
+	function reload() {
+		setAsOf(Date.now() + 120000);
+		refresh((n) => n + 1);
+		page(null);
+	}
 	return (
 		<>
 			<section className="panel ops-panel">
 				<h2>QA results</h2>
+				<button type="button" onClick={reload}>
+					Refresh QA results
+				</button>
 				<div className="ops-filters">
 					<Field label="Filter application">
 						<select

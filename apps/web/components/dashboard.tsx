@@ -8,6 +8,7 @@ import type { Staff } from "../lib/security";
 import { Brand } from "./brand";
 import { sections } from "./sections";
 import { Inventory } from "./inventory";
+import { WorkspaceNav } from "./workspace-nav";
 export function DashboardView({
 	active,
 	staff,
@@ -41,7 +42,7 @@ export function DashboardView({
 			<aside className="rail">
 				<Brand />
 				<div className="group-title">Workspace</div>
-				<nav aria-label="Workspace">
+				<WorkspaceNav active={section}>
 					{sections.map((s) => (
 						<Link
 							key={s.slug}
@@ -63,7 +64,7 @@ export function DashboardView({
 							{s.name}
 						</Link>
 					))}
-				</nav>
+				</WorkspaceNav>
 				<div className="account">
 					<span className="avatar">
 						{staff.email.slice(0, 1).toUpperCase()}
@@ -80,7 +81,7 @@ export function DashboardView({
 					</form>
 				</div>
 			</aside>
-			<main id="main">
+			<main id="main" tabIndex={-1}>
 				<div className="topline">
 					<span>
 						Workspace <b>/</b> {active.name}
@@ -131,7 +132,6 @@ export function DashboardView({
 				{section === "settings-integrations" ? (
 					<Inventory
 						key={section + env}
-						section={active.slug}
 						env={env}
 						admin={membership.role === "admin"}
 						csrf={csrf}
