@@ -2,7 +2,7 @@
 
 An internal dashboard for approved Kbean staff: sampled application availability, supported infrastructure readings, QA results, incidents and historical reports.
 
-**Phase 04 is merged. A server-readiness audit is in local review.** One Next.js web service, one small single-node PostgreSQL database and one finite scheduled collection job every 15 minutes. Target approximately €50/month including small operational charges; the actual hard spending limit and account costs must be approved before deployment. No additional paid API services or runtime AI.
+**Phase 04 is merged. The server-readiness audit and manual Asset Management are in separate local review.** One Next.js web service, one small single-node PostgreSQL database and one finite scheduled collection job every 15 minutes. Target approximately €50/month including small operational charges; the actual hard spending limit and account costs must be approved before deployment. No additional paid API services or runtime AI.
 
 Start with the [revised Phase 00 report](docs/architecture/phase-00-report.md), [change summary](docs/architecture/change-summary.md), [cost estimate](docs/deployment/cost-estimate.md) and [approval register](harness/context/decisions-and-open-questions.md).
 
@@ -31,6 +31,8 @@ corepack pnpm local
 ```
 
 Open the loopback URL printed by the launcher, continue to sign in and choose a synthetic local identity. Choose admin to add/edit services under Settings & Integrations. Ctrl-C stops the app, issuer and database while preserving the development inventory. The [database guide](docs/database/local-development.md) covers installation, migrations, environment variables, tests, reset and recovery. The [acceptance report](docs/reports/phase-01-report.md) records the results.
+
+Open [Asset Management](docs/assets/inventory.md#manual-asset-management) in the private dashboard to record assets and version evidence. Migration 006 is included in the existing launcher. No additional settings or dependencies are needed.
 
 For a disposable dashboard review with synthetic monitoring data, use `corepack pnpm review` after building. Ctrl-C deletes its temporary database; the persistent development inventory is untouched. Prepared [managed PostgreSQL settings](docs/database/managed-postgresql.md) and `start:hosted` are for a separately approved server rollout. See the [audit report](docs/reports/server-readiness-audit.md) for verified behavior and remaining gates.
 

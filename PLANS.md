@@ -1,6 +1,6 @@
 # Authoritative lean roadmap
 
-9 November 2026: **Phase 01 accepted and merged in PR #1. Phase 02 merged through PR #2. Phase 03 accepted in PR #3. Phase 04 local implementation authorized.** The owner superseded the earlier infrastructure scope. No asset or zero-cost account allowance is yet verified. Dates are retained planning targets, not unconditional commitments.
+28 December 2026 · **Phase 01 accepted and merged in PR #1. Phase 02 merged through PR #2. Phase 03 accepted in PR #3. Phase 04 merged in PR #4. Manual Asset Management is ready for local review.** The owner superseded the earlier infrastructure scope. No asset or zero-cost account allowance is yet verified. Dates are retained planning targets, not unconditional commitments.
 
 | Phase | Target | Minimum useful delivery | Dependencies / gate | Status |
 | --- | --- | --- | --- | --- |
@@ -8,8 +8,12 @@
 | 01 | 18 Dec 2026 | Next.js, OIDC/RBAC, local PostgreSQL, service inventory and basic private dashboard | Approved 00; local auth/db/access tests; no hosting required | Accepted; merged at f9423c0, hosted CI passed |
 | 02 | 29 Jan 2027 | Finite15m collector, history, sampled status and observed downtime/recovery | Local fixtures only; target/SSRF/lock/history/browser evidence | Accepted in PR #2 |
 | 03 | 19 Feb 2027 | DigitalOcean metrics first; manual snapshots/CSV; eligible free integrations only | 02; permission and zero-cost evidence, caps, import tests | Accepted in PR #3, hosted CI passed |
-| 04 | 12 Mar 2027 | Existing QA, internal incidents/maintenance, reports/CSV | 01–03; QA contract, roles and history reconciliation | Local implementation |
+| 04 | 12 Mar 2027 | Existing QA, internal incidents/maintenance, reports/CSV | 01–03; QA contract, roles and history reconciliation | Merged at 6f50bb6 |
 | 05 | 31 Mar 2027 | Full security/performance/recovery evidence, controlled DO release and handover | All gates; budget and explicit resource/deploy approval | Not started |
+
+## Manual Asset Management
+
+The approved addition after Phase 04 uses the same private application, PostgreSQL and role model. See the [operator guide](docs/assets/inventory.md#manual-asset-management) and [review evidence](docs/reports/asset-management.md). The server-readiness baseline is separately reviewable. Owner review, publication, any read-only integration and Phase 05 deployment have separate gates.
 
 ## Phase 00 acceptance
 

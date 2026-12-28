@@ -236,3 +236,43 @@ Final consolidated evidence: 96 unit/security/contract checks, 13 real PostgreSQ
 Hands-on Chromium checked all seven sections at 320/360/768/1440px: 28 combinations with no page overflow and with the current navigation item visible. Four reviewed synthetic screenshots and machine-readable measurements are retained in docs/reports/evidence/server-readiness-*. The bounded 30-second local five-session read smoke completed 290 requests, zero errors, p50 18ms, p95 23ms and maximum 50ms. This is small-fixture evidence, not the 15-minute representative-data/1 GiB release workload. The controlled finite job completed successfully. Git history secret scan passed; the final nonignored source scan again reported only the two unchanged archived checksum false positives. No credentials, environment secrets or traces were added to Git.
 
 The [audit report](../docs/reports/server-readiness-audit.md) includes fixes, test failures/resolutions, maintainability recommendations and unverified hosted gates. New configuration supports explicitly approved managed TLS connections and a hosted start command; no remote connection was attempted. All task-owned review/test browsers, synthetic issuers, app processes and disposable clusters stopped; persistent development data was preserved. Changes remain local, unstaged and uncommitted on audit/server-readiness at baseline 6f50bb650ae1db3a033a09cabb03ef842a5a20b3. No commit, push, merge, live integration, resource provisioning or deployment. Stop for owner review.
+
+## Asset Management · 28 December 2026 · baseline and storage
+
+Verified 37 modified and 14 untracked files at 6f50bb6. Preserved SHA-256 copies of all 51 in local Git metadata. Gitleaks scanned the 45 source, configuration, migration harness, test and documentation files without findings. The checked-in environment template has empty secret fields. Six generated audit measurements/screenshots remain local and untracked. The initial diff of feature/asset-management against its local audit/server-readiness baseline was empty. No publication.
+
+Added migration 006 with three inventory tables and an ordinary view for component status. No service records or collector grants. Updated database/migrate.mjs, database/native.sh, tests/support/upgrade.mjs and the foundation and asset integration tests. `PATH="$PWD/node_modules/.bin:$PATH" bash database/native.sh integration` passed 15/15 with native PostgreSQL 18, populated v5 to v6, replay, restore, role/constraint checks, release revision changes and both 720-hour boundaries. API, UI and full regressions pending.
+
+### Scoped API and validation
+
+Added private asset and release dispatch to the existing session-checked route. Reused the operations cursor, If-Match, CSRF, audit and transaction controls. Asset writes bind the replay action to environment and digest to path, revision and payload. The SQL list reduces assigned components to one asset before filtering by status, counting and paging. The initial focused `node_modules/.bin/vitest run tests/unit/assets.test.ts` passed 3/3 and `corepack pnpm typecheck` passed. Live HTTP and UI behaviour still require the browser run.
+
+### Dashboard and live editing
+
+Registered the eighth section with the existing environment navigation. Added the compact cards, semantic seven-column table, private detail dialog and manual forms. Updated the two navigation suites and authenticated Playwright selection. PostgreSQL and API tests cover stale writes, including a separate observation revision when removing a component. Typecheck and the optimized build passed. Initial lint findings on semantic regions and selector specificity were corrected. The scroll area retains a documented keyboard tab stop. A refactor to avoid double parsing briefly failed type narrowing and was corrected before the build.
+
+The first focused desktop run passed the role workflow but timed out locating a filter by exact label. The browser accessibility tree exposed the expected combobox, so the test now addresses it by role and name. `PATH="$PWD/node_modules/.bin:$PATH" bash database/native.sh browser assets.spec.ts --output=output/playwright/assets-focused` passed 8/8. A concurrent lint run read temporary trace HTML. After the run finished, source lint passed. Screenshots prompted a follow-up on tablet wrapping, mobile row identification and visibility of the active section across viewport changes.
+
+### Responsive and access review
+
+The first tablet screenshot split a one-word environment label. Applied a no-wrap rule, kept row names in view during table scrolling, and recentered the existing active navigation link when changing viewport width. Release target options now load only when assigning a component. The component test initially matched a Next.js route announcer as well as the expected alert, and the second viewport check inherited vertical scroll from the previous keyboard interaction. Scoped the assertion to main and returned to the page top between independent viewport checks.
+
+After rebuilding, `bash database/native.sh browser assets.spec.ts --output=test-results/asset-ui` passed 10/10 including one staff member with separate roles across environments and replay after revocation. `corepack pnpm test:e2e --output=test-results/asset-public` passed 20/20 including loading, retry, empty and denied fixture states. Reviewed Chromium captures at 320/360/768/1440. Monitoring workload and complete integrated verification remain pending.
+
+### Local measurement
+
+Used five independently authenticated Chromium contexts with disposable native PostgreSQL fixtures. The isolated benchmark ran 50 asset and 50 monitoring overview reads per size after warmups. At 0, 100, 1,000 and 10,000 single-component assets, asset p95 was 8.3, 9.4, 11.2 and 46.0 ms. Overview p95 was 11.0, 10.5, 9.3 and 6.7 ms respectively. All 400 timed requests succeeded and totals were checked. This short run cannot establish sustained or hosted performance. No provider traffic or new job.
+
+### Full regression and recovery
+
+Ran `corepack pnpm test:unit` after adding all eight OpenAPI operations. All 107 tests passed, including three manual inventory validation tests and the inherited-session contract for each operation. Verified 62 local references in the asset contract. The first combined `PATH="$PWD/node_modules/.bin:$PATH" bash database/native.sh verify` passed 15 native integration and 80 authenticated browser checks. The local wrapper preserved existing screenshots and test output around the run. `corepack pnpm audit --audit-level=high` and the Gitleaks history scan reported no findings.
+
+A separate fresh disposable database received the complete migration sequence twice without the staged upgrade fixtures. The version list was 1–6 with zero asset or observation records. Added a real asset-table timeout test, which passed on desktop and mobile while monitoring stayed available. `bash database/native.sh monitoring` completed all four controlled local fixture runs. The combined suite was started again to include both new timeout checks. The implementation uses no new dependencies, paid services or provider access.
+
+### Final Asset Management review
+
+The final `PATH="$PWD/node_modules/.bin:$PATH" bash database/native.sh verify` run passed 15/15 database and 82/82 signed-in browser checks, including both timeout recoveries. Verified the prior 12 screenshots and restored pre-existing test output. The disposable cluster stopped. Together with 107/107 unit, security and contract checks and 20/20 public and component checks, the final result was 224 passes with zero failures or skips. This count excludes focused repeats, migration rehearsals, four finite job runs and 400 measured requests.
+
+`corepack pnpm typecheck`, `corepack pnpm lint`, `corepack pnpm test:unit`, `bash -n database/native.sh` and `git diff --check` passed. Lint had 111 informational suggestions and no warnings or errors. The 17 new suggestions concern template string style. The final application build used `NEXT_TELEMETRY_DISABLED=1 corepack pnpm build`. Documentation includes the [review report](../docs/reports/asset-management.md), manual guide, ADR 0011, schema, API contracts, access controls and test strategy. Local Chromium screenshots cover 320, 360, 768 and 1440 CSS pixels and the horizontally scrolled mobile status column.
+
+Review the manual inventory change against the separate audit commit `c7c4b6f`. Six generated audit artifacts remain untracked and preserved. Owner review, publication of either change, hosted CI, real-device and assistive-technology checks, sustained workloads, hosted recovery and pricing remain open. No live services were enabled.

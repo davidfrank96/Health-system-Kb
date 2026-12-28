@@ -46,3 +46,11 @@ Viewers read environment-scoped resource metadata and readings. Operators and ad
 ## Phase 04 implemented locally
 
 Viewer reads scoped QA, incident history, maintenance and reports and may export audited CSV. Operator/Admin can import manual QA and manage incidents and future maintenance within their memberships. An update resolves the stored environment before applying authorization and revision checks. The webhook has no staff session or role: its independent credential can submit only for the configured service IDs and environment. Web cannot rewrite QA, past incident updates or audit history.
+
+## Manual asset inventory
+
+Within each approved environment, every staff role can read assets, evidence and shared release targets. Operators and administrators may replace installed evidence and record a justified confirmation for existing assignments. Only administrators can create or change canonical identities, assignments and shared release evidence. No role gains provider access from this feature.
+
+The server checks session and membership, then scopes resources, totals, matching, pagination and replay to the selected environment. The same staff identity can hold different roles across environments. Missing membership returns 403. IDs outside an authorized selected environment return the same 404 as nonexistent IDs. Signed cursors include the actor, path and filters. Writes recheck authorization before any replay. A role change revokes existing sessions.
+
+Writes use origin and CSRF validation, strict schemas, bounded JSON and a transaction containing both the mutation and audit event. The actor, action including environment, request key and digest of path, revision and input identify retries. Audit results contain identifiers and revisions only. Observations require an unchanged release revision. Unassignment checks the latest observation revision as well as the asset revision. References are plain text. Staff must keep secrets out of manual fields.

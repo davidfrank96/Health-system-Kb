@@ -62,6 +62,8 @@ if [[ "$tier" == test ]]; then
   fixture node tests/support/upgrade.mjs seed-v3
   fixture env KBEAN_MIGRATION_APPROVED=yes node database/migrate.mjs --test-v4
   fixture node tests/support/metric-restore.mjs
+  fixture env KBEAN_MIGRATION_APPROVED=yes node database/migrate.mjs --test-v5
+  fixture node tests/support/upgrade.mjs seed-v5
 fi
 fixture env KBEAN_MIGRATION_APPROVED=yes node database/migrate.mjs
 if [[ "$tier" == test ]]; then
@@ -79,7 +81,9 @@ if [[ "$tier" == test ]]; then
     [[ "$restored_metric" == 29 ]] || exit 1
     restored_timeline=$(clean env "${admin_env[@]}" psql -XAt -d kbean_test_restore -v ON_ERROR_STOP=1 -c "SELECT count(*) FROM incident_updates t JOIN incidents i ON i.id=t.incident_id JOIN users u ON u.id=t.actor WHERE i.environment='staging' AND u.subject='upgrade-proof' AND t.message='Synthetic restore marker'")
     [[ "$restored_timeline" == 1 ]] || exit 1
-    echo "Native dump restored into independent test database; identity, metric and incident timeline recovered."
+    restored_asset=$(clean env "${admin_env[@]}" psql -XAt -d kbean_test_restore -v ON_ERROR_STOP=1 -c "SELECT count(*) FROM asset_evidence WHERE environment='staging' AND evidence_reference='asset-restore-proof' AND status='current'")
+    [[ "$restored_asset" == 1 ]] || exit 1
+    echo "Native dump restored into independent test database; identity, metric, incident timeline and asset evidence recovered."
   fi
 fi
 case "$mode" in

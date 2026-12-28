@@ -1,3 +1,4 @@
+import { Assets } from "./assets";
 import { QA } from "./operations/qa";
 import { Incidents, Maintenance } from "./operations/incidents";
 import { Reports, Attention } from "./operations/reports";
@@ -121,6 +122,9 @@ export function DashboardView({
 					/>
 				)}
 				{section === "overview" && <Attention key={env} env={env} />}
+				{section === "asset-management" && (
+					<Assets key={env} env={env} csrf={csrf} role={membership.role} />
+				)}
 				{section === "qa-security" && <QA key={env} {...ops} />}
 				{section === "incidents-maintenance" && (
 					<Incidents key={env} {...ops} />
