@@ -47,6 +47,8 @@ Limits:20 enabled targets, four concurrent requests, ten-second whole-attempt ti
 
 ## Evidence, calculations and retention
 
+Overview and Application Status show whether live collection is enabled separately from the service health counts. With collection disabled, the last run and observations refer to controlled tests. Stale evidence overlaps the health counts. A service with stale required evidence is Unknown unless another required check shows Down or Degraded. Unmonitored services also count as Unknown.
+
 [Monitoring model](../architecture/monitoring-model.md) defines transitions and the sampled metric. Health condition and quality are separate. Freshness is evaluated at API-read time; refresh the page or monitoring panel to recalculate it. Missing/disabled data never becomes healthy. Current service health follows required enabled targets; history uses the required/enabled periods recorded at the time, not today's configuration.
 
 For each 15-minute service slot, any required failure gives F; otherwise any unknown gives U; otherwise any success gives S. A service-wide approved maintenance slot is M and excluded; no eligible monitor is N. Retained96-character daily codes preserve sub-day boundaries for rolling24h/7d/30d/90d queries, not raw response details. Sum counts, never daily percentages or endpoint percentages. Coverage and bounds are explicit; below 95% coverage the result is qualified as insufficient coverage. Downtime stores first failure, confirmation, first recovery, resolution and slot references with gap evidence. Observed spans are not precise customer outage durations.

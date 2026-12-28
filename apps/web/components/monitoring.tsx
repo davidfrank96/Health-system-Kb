@@ -62,19 +62,18 @@ export function Monitoring({
 		<section className="monitoring" aria-label="Application monitoring">
 			<div className="panel-head">
 				<div>
-					<p className="overline">Sampled every 15 minutes</p>
-					<h2>
-						{overview ? "Availability overview" : "Monitored applications"}
-					</h2>
+					<h2>{overview ? "Service health" : "Application health"}</h2>
+					{data && (
+						<p className="muted">
+							Checks enabled for {data.counts.monitored} of {data.counts.total}{" "}
+							services
+						</p>
+					)}
 				</div>
 				<button type="button" onClick={() => setRequest({})}>
 					Refresh monitoring
 				</button>
 			</div>
-			<p className="muted">
-				Live collection is disabled. Local observations are controlled test
-				evidence.
-			</p>
 			{error ? (
 				<p role="alert">
 					{error}{" "}
@@ -86,15 +85,21 @@ export function Monitoring({
 				<p role="status">Loading monitoring data…</p>
 			) : (
 				<>
+					{!data.liveCollectionEnabled && (
+						<div className="collection-note">
+							<strong>Live collection disabled</strong>
+							<span>
+								Health reflects 15-minute samples from controlled tests.
+							</span>
+						</div>
+					)}
 					<div className="monitor-stats">
 						{(
 							[
-								["Monitored", data.counts.monitored],
 								["Healthy", data.counts.healthy],
 								["Degraded", data.counts.degraded],
 								["Down", data.counts.down],
 								["Unknown", data.counts.unknown],
-								["Stale", data.counts.stale],
 							] as const
 						).map(([label, count]) => (
 							<article key={label}>
@@ -103,8 +108,18 @@ export function Monitoring({
 							</article>
 						))}
 					</div>
+					<div className="evidence-note">
+						<strong>Stale evidence · {data.counts.stale}</strong>
+						<span>
+							Unknown includes unmonitored services and stale results unless
+							another required check shows Down or Degraded.
+						</span>
+					</div>
 					<p className="collection">
-						Latest collection:{" "}
+						{data.liveCollectionEnabled
+							? "Latest collection"
+							: "Latest test run"}{" "}
+						·{" "}
 						<strong>
 							{data.latestRun
 								? `${data.latestRun.status} · ${data.latestRun.quality}`
@@ -113,8 +128,8 @@ export function Monitoring({
 						{data.latestRun && (
 							<>
 								{" "}
-								· {time(data.latestRun.startedAt)} · {data.latestRun.attempts}{" "}
-								attempts
+								· Started {time(data.latestRun.startedAt)} ·{" "}
+								{data.latestRun.attempts} attempts
 							</>
 						)}
 					</p>
@@ -140,17 +155,23 @@ export function Monitoring({
 									</button>
 									<small>
 										{s.product} ·{" "}
-										{s.monitored ? "Monitoring enabled" : "Not monitored"}
+										{s.monitored ? "Checks configured" : "Not monitored"}
 									</small>
 								</div>
 								<div>
 									<span className={`health health-${s.condition}`}>
 										{s.condition}
 									</span>
-									<small>Evidence: {s.quality}</small>
+									<small
+										className={
+											s.quality === "stale" ? "stale-evidence" : undefined
+										}
+									>
+										Evidence · {s.quality}
+									</small>
 								</div>
 								<div>
-									<small>Last check</small>
+									<small>Last observation</small>
 									<span>
 										{time(
 											s.endpoints

@@ -73,7 +73,7 @@ async function client(page: Page, role: string) {
 	return { get, save, write, headers };
 }
 
-test("seven-column inventory has one accessible status per asset and contained mobile scrolling", async ({
+test("asset rows keep one accessible status and all seven fields across desktop and mobile", async ({
 	page,
 }, info) => {
 	const admin = await client(page, "admin");
@@ -169,9 +169,19 @@ test("seven-column inventory has one accessible status per asset and contained m
 		"Current",
 		"Current",
 	]);
+	const trigger = table.getByRole("button", { name: "Build runner" });
+	for (const action of ["Close", "Escape"]) {
+		await trigger.focus();
+		await page.keyboard.press("Enter");
+		const dialog = page.getByRole("dialog", { name: "Build runner" });
+		await expect(dialog).toBeVisible();
+		if (action === "Escape") await page.keyboard.press("Escape");
+		else await dialog.getByRole("button", { name: "Close" }).click();
+		await expect(trigger).toBeFocused();
+	}
 	const region = page.getByRole("region", { name: "Asset table" });
 	for (const width of info.project.name === "desktop"
-		? [1440, 768]
+		? [1440, 1024, 768]
 		: [360, 320]) {
 		await page.setViewportSize({ width, height: width > 600 ? 930 : 800 });
 		await page.evaluate(() => window.scrollTo(0, 0));
@@ -188,7 +198,7 @@ test("seven-column inventory has one accessible status per asset and contained m
 				),
 		).toBe(width > 1050 ? 4 : 2);
 		expect(await region.evaluate((el) => el.scrollWidth > el.clientWidth)).toBe(
-			width < 1000,
+			width === 1024,
 		);
 		const active = page
 			.getByRole("navigation", { name: "Workspace" })
@@ -198,7 +208,31 @@ test("seven-column inventory has one accessible status per asset and contained m
 			path: `output/playwright/assets-${width}.png`,
 			fullPage: true,
 		});
-		if (width < 1000) {
+		if (width <= 800) {
+			const first = table.locator("tbody tr").first();
+			await expect(first.getByRole("rowheader")).toContainText(
+				"Atlas workstation",
+			);
+			await expect(first.locator(".asset-caption")).toHaveText([
+				"Installed",
+				"Latest supported",
+				"Last updated",
+			]);
+			await expect(first.locator("time")).toBeVisible();
+			await expect(first.getByRole("cell", { name: "Current" })).toBeVisible();
+			expect(
+				await first.evaluate((row) =>
+					Array.from(row.querySelectorAll("th, td, .asset-caption")).every(
+						(el) => {
+							const rect = el.getBoundingClientRect();
+							return (
+								rect.width > 0 && rect.left >= 0 && rect.right <= innerWidth
+							);
+						},
+					),
+				),
+			).toBe(true);
+		} else if (width === 1024) {
 			await region.focus();
 			await page.keyboard.press("ArrowRight");
 			await expect
@@ -207,7 +241,9 @@ test("seven-column inventory has one accessible status per asset and contained m
 			await region.evaluate((el) => {
 				el.scrollLeft = el.scrollWidth;
 			});
-			await expect(table.getByText("Last Updated")).toBeInViewport();
+			await expect(
+				table.getByRole("columnheader", { name: "Last Updated" }),
+			).toBeInViewport();
 			await expect(
 				table.getByRole("button", { name: "Atlas workstation" }),
 			).toBeInViewport();
@@ -232,11 +268,6 @@ test("seven-column inventory has one accessible status per asset and contained m
 						);
 					}),
 			).toBe(true);
-			if (width === 360)
-				await page.screenshot({
-					path: "output/playwright/assets-360-status.png",
-					fullPage: true,
-				});
 			await region.evaluate((el) => {
 				el.scrollLeft = 0;
 			});

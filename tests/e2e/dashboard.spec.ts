@@ -63,6 +63,19 @@ test("authorized staff can navigate eight private sections at the configured vie
 	).toBeFocused();
 	await page.keyboard.press("Enter");
 	await expect(page.getByRole("main")).toBeFocused();
+	const nav = page.getByRole("navigation", { name: "Workspace" });
+	const toggle = nav.getByRole("button", { name: "Sections" });
+	if (await toggle.isVisible()) {
+		await toggle.focus();
+		await page.keyboard.press("Enter");
+		await expect(toggle).toHaveAttribute("aria-expanded", "true");
+		await expect(nav.getByRole("link")).toHaveCount(8);
+		await page.keyboard.press("Tab");
+		await expect(nav.getByRole("link").first()).toBeFocused();
+		await page.keyboard.press("Escape");
+		await expect(toggle).toBeFocused();
+		await expect(toggle).toHaveAttribute("aria-expanded", "false");
+	}
 	expect(sections.map((s) => s.slug)).toEqual([
 		"overview",
 		"application-status",
@@ -74,10 +87,10 @@ test("authorized staff can navigate eight private sections at the configured vie
 		"asset-management",
 	]);
 	for (const section of sections) {
-		await page
-			.getByRole("navigation", { name: "Workspace" })
-			.getByRole("link", { name: section.name, exact: true })
-			.click();
+		const link = nav.getByRole("link", { name: section.name, exact: true });
+		if (!(await link.isVisible())) await toggle.click();
+		await expect(link).toBeInViewport({ ratio: 0.99 });
+		await link.click();
 		await expect(
 			page.getByRole("heading", { name: section.name, exact: true }),
 		).toBeVisible();
@@ -113,6 +126,8 @@ test("administrator creates and updates an inventory record in the real app", as
 	page,
 }) => {
 	await login(page, "admin");
+	if (test.info().project.name === "mobile")
+		await page.getByRole("button", { name: "Sections" }).click();
 	await page.getByRole("link", { name: "Settings & Integrations" }).click();
 	const name = `Browser ${crypto.randomUUID()}`;
 	await page.getByRole("button", { name: "Add service" }).click();

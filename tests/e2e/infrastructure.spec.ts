@@ -6,6 +6,8 @@ test("resource readings, source, history, provider filters and viewer scope", as
 	page,
 }, info) => {
 	await login(page, "viewer");
+	if (info.project.name === "mobile")
+		await page.getByRole("button", { name: "Sections" }).click();
 	await page.getByRole("link", { name: "Infrastructure Health" }).click();
 	await expect(page.getByText("Synthetic web droplet")).toBeVisible();
 	await page.getByRole("button", { name: "load_1 · 0.35 load" }).click();

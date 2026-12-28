@@ -9,6 +9,17 @@ test("stored controlled collections drive status, history, recovery and responsi
 	await login(page, "viewer");
 	await page.goto("/application-status");
 	const monitor = page.getByRole("region", { name: "Application monitoring" });
+	await expect(monitor.getByText("Live collection disabled")).toBeVisible();
+	await expect(monitor.locator(".monitor-stats small")).toHaveText([
+		"Healthy",
+		"Degraded",
+		"Down",
+		"Unknown",
+	]);
+	await expect(monitor.locator(".evidence-note")).toContainText(
+		"Unknown includes",
+	);
+	await expect(monitor.locator(".collection")).toContainText("Latest test run");
 	await expect(
 		monitor.getByRole("button", { name: "Fixture Healthy", exact: true }),
 	).toBeVisible();
@@ -56,6 +67,10 @@ test("stored controlled collections drive status, history, recovery and responsi
 		fullPage: true,
 	});
 	await page.goto("/overview");
+	await expect(monitor.getByText("Live collection disabled")).toBeVisible();
+	await expect(monitor.locator(".evidence-note strong")).toHaveText(
+		"Stale evidence · 1",
+	);
 	await expect(
 		page.getByText("Recent monitoring failures", { exact: true }),
 	).toBeVisible();

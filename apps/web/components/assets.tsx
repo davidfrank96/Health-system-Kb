@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useRef, useState, type FormEvent } from "react";
+import { useLayoutEffect, useRef, useState, type FormEvent } from "react";
 import type { Environment, Role } from "../lib/security";
 import {
 	Field,
@@ -242,14 +242,25 @@ export function Assets(props: Props) {
 												<td>{types[a.type]}</td>
 												<td className="asset-env">{a.environment}</td>
 												<td>
+													<span className="asset-caption" aria-hidden="true">
+														Installed
+													</span>
 													{a.installedVersion ?? "—"}
 													<small>{a.component}</small>
 												</td>
-												<td>{a.supportedVersion ?? "—"}</td>
+												<td>
+													<span className="asset-caption" aria-hidden="true">
+														Latest supported
+													</span>
+													{a.supportedVersion ?? "—"}
+												</td>
 												<td>
 													<Badge status={a.status} />
 												</td>
 												<td>
+													<span className="asset-caption" aria-hidden="true">
+														Last updated
+													</span>
 													<time
 														dateTime={a.updatedAt}
 														title={new Date(a.updatedAt).toUTCString()}
@@ -291,7 +302,8 @@ function AssetDialog({
 	csrf,
 }: Props & { id: string; close: () => void; saved: () => void }) {
 	const ref = useRef<HTMLDialogElement>(null);
-	useEffect(() => {
+	// Close before React detaches the dialog so the browser restores focus.
+	useLayoutEffect(() => {
 		const dialog = ref.current;
 		dialog?.showModal();
 		return () => dialog?.close();

@@ -43,7 +43,7 @@ export function DashboardView({
 			<aside className="rail">
 				<Brand />
 				<div className="group-title">Workspace</div>
-				<WorkspaceNav active={section}>
+				<WorkspaceNav key={section}>
 					{sections.map((s) => (
 						<Link
 							key={s.slug}
