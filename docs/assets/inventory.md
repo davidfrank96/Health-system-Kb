@@ -30,7 +30,7 @@ Open **Asset Management** in the private dashboard. Select an authorized environ
 2. Select the asset name and open **Assign a component**. Choose an existing product or model, component and release channel. If needed, use **Create shared release target**, then reopen the assignment and select it. Leave **Verified release available** unchecked until there is evidence.
 3. An operator or administrator selects **Record observation**. Enter the installed version, actual UTC observation time and an evidence reference. Leave the version blank when unknown. Use a short ticket or inventory reference without credentials or personal data. The application does not open these references.
 4. Choose a confirmation only when the evidence establishes an applicable newer release or a required action. Record the reason. A new observation replaces the previous confirmation. Administrators can edit shared release evidence for every assigned asset in the environment. Removing an assignment clears its installed evidence and requires explicit confirmation.
-5. Search by name or inventory ID. Type and status filters apply to both the cards and the table. On a narrow display, scroll the table horizontally or focus it and use the arrow keys. The first column stays visible.
+5. Search by name or inventory ID. Type and status filters apply to the summary and the matching rows. On narrow screens, open **Sections** to reach Asset Management. Each row stacks the status, environment, type, versions and update date under or beside the asset name. Select the name to use the same actions as on desktop.
 
 | Status | Meaning |
 | --- | --- |

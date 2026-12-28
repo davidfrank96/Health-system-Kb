@@ -1,11 +1,4 @@
 @import "tailwindcss";
-.report-measures > div {
-	display: grid;
-	gap: 0.2rem;
-	padding: 0.75rem 1rem;
-	background: #f1f7f5;
-	border-radius: 0.5rem;
-}
 :root {
 	color-scheme: light;
 	--ink: #182f32;
@@ -97,6 +90,10 @@ summary:focus-visible {
 .rail nav {
 	display: grid;
 	gap: 3px;
+}
+.section-toggle,
+.asset-caption {
+	display: none;
 }
 .rail nav a {
 	display: flex;
@@ -419,12 +416,32 @@ h3 {
 	.rail nav {
 		grid-column: 1 / -1;
 		grid-row: 2;
-		display: flex;
-		overflow-x: auto;
-		padding: 3px 1px;
+		grid-template-columns: auto minmax(0, 1fr);
+		gap: 6px;
 	}
-	.rail nav a {
-		white-space: nowrap;
+	.section-toggle {
+		display: flex;
+		align-items: center;
+		gap: 6px;
+		padding: 8px 10px;
+		font-size: 14px;
+		font-weight: 600;
+		color: var(--accent);
+	}
+	.rail nav :is(a, button) {
+		min-height: 44px;
+	}
+	.rail nav svg {
+		flex-shrink: 0;
+	}
+	.section-toggle[aria-expanded="false"] ~ a:not([aria-current]) {
+		display: none;
+	}
+	.section-toggle[aria-expanded="true"] svg {
+		transform: rotate(180deg);
+	}
+	.section-toggle[aria-expanded="true"] ~ a {
+		grid-column: 1 / -1;
 	}
 	.group-title {
 		display: none;
@@ -481,6 +498,49 @@ h3 {
 .monitoring {
 	margin-bottom: 28px;
 }
+.monitoring > .panel-head {
+	padding: 0 0 14px;
+	border: 0;
+	flex-wrap: wrap;
+}
+.monitoring > .panel-head button {
+	font-size: 14px;
+	min-height: 40px;
+}
+.collection-note,
+.evidence-note,
+.coverage-note {
+	display: flex;
+	align-items: baseline;
+	flex-wrap: wrap;
+	gap: 4px 12px;
+	font-size: 14px;
+	line-height: 1.5;
+}
+.collection-note,
+.coverage-note {
+	padding: 12px 16px;
+	border-radius: 8px;
+	background: #e7f1ed;
+	color: #244e4c;
+}
+.collection-note strong,
+.evidence-note strong,
+.coverage-note strong {
+	flex-shrink: 0;
+}
+.evidence-note {
+	font-size: 13px;
+	color: var(--muted);
+}
+.evidence-note strong,
+.monitor-row .stale-evidence {
+	color: #805400;
+	font-weight: 650;
+}
+.collection {
+	margin: 10px 0 14px;
+}
 .muted,
 .collection {
 	color: var(--muted, #566b63);
@@ -489,9 +549,9 @@ h3 {
 }
 .monitor-stats {
 	display: grid;
-	grid-template-columns: repeat(6, 1fr);
+	grid-template-columns: repeat(4, minmax(0, 1fr));
 	gap: 12px;
-	margin: 22px 0;
+	margin: 16px 0 12px;
 }
 .monitor-stats article {
 	background: white;
@@ -503,7 +563,7 @@ h3 {
 	display: block;
 	font-size: 28px;
 	font-weight: 550;
-	margin-top: 8px;
+	margin-top: 4px;
 }
 .monitor-list {
 	border: 1px solid #dce6e0;
@@ -524,7 +584,7 @@ h3 {
 }
 .monitor-row small {
 	display: block;
-	color: #60746c;
+	color: var(--muted);
 	margin-top: 5px;
 	font-size: 12px;
 }
@@ -702,9 +762,6 @@ button.service-link {
 	width: auto;
 }
 @media (max-width: 800px) {
-	.monitor-stats {
-		grid-template-columns: repeat(3, 1fr);
-	}
 	.monitor-row {
 		grid-template-columns: 1fr 1fr;
 	}
@@ -717,13 +774,21 @@ button.service-link {
 }
 @media (max-width: 480px) {
 	.monitor-stats {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
 		gap: 6px;
 	}
 	.monitor-stats article {
-		padding: 12px;
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		padding: 10px 12px;
 	}
 	.monitor-stats strong {
 		font-size: 24px;
+		margin: 0;
+	}
+	.monitoring > .panel-head button {
+		width: 100%;
 	}
 	.monitor-settings .panel-head {
 		align-items: start;
@@ -815,16 +880,62 @@ button.service-link {
 	gap: 0.8rem;
 	margin-block: 1rem;
 }
+.ops-panel .report-measures > div {
+	display: grid;
+	align-content: start;
+	gap: 4px;
+	padding: 14px 16px;
+	background: var(--paper);
+	border-radius: 8px;
+}
 .report-measures span {
 	font-size: 0.875rem;
+	font-weight: 600;
 }
 .report-measures strong {
-	font-size: 1.35rem;
+	font-size: 1.55rem;
 }
-.report-measures meter {
-	width: 100%;
-	height: 0.6rem;
-	accent-color: var(--accent);
+.report-measures > div > small {
+	color: var(--muted);
+}
+.coverage-note {
+	margin-top: 16px;
+	background: #fff3dc;
+	color: #704700;
+}
+.report-measures .limited strong {
+	color: #805400;
+}
+.report-period time {
+	display: inline-block;
+}
+@media (max-width: 600px) {
+	.report-filters {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+		font-size: 13px;
+		gap: 8px;
+		align-items: end;
+	}
+	.report-filters :is(input, select) {
+		min-height: 40px;
+		width: 100%;
+	}
+	.report-measures {
+		grid-template-columns: 1fr;
+		gap: 8px;
+	}
+	.ops-panel .report-measures > div {
+		grid-template-columns: 1fr auto;
+		align-items: baseline;
+		padding: 10px 12px;
+	}
+	.report-measures strong {
+		font-size: 20px;
+	}
+	.report-measures small {
+		grid-column: 1 / -1;
+	}
 }
 
 .asset-summary {
@@ -985,6 +1096,62 @@ button.service-link {
 		grid-template-columns: repeat(2, minmax(0, 1fr));
 	}
 }
+@media (max-width: 800px) {
+	/* One set of rows and actions. Keep column headers for screen readers. */
+	.asset-scroll table,
+	.asset-scroll tbody {
+		display: block;
+		min-width: 0;
+	}
+	.asset-scroll thead {
+		position: absolute;
+		width: 1px;
+		height: 1px;
+		overflow: hidden;
+		clip-path: inset(50%);
+	}
+	.asset-scroll tbody tr {
+		display: grid;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		gap: 8px 12px;
+		align-items: start;
+		padding: 16px 0;
+		border-top: 1px solid var(--line);
+	}
+	.asset-scroll tbody th:first-child,
+	.asset-scroll tbody td {
+		position: static;
+		width: auto;
+		min-width: 0;
+		padding: 0;
+		border: 0;
+		overflow-wrap: anywhere;
+	}
+	.asset-scroll tbody td:nth-child(6) {
+		grid-area: 1 / 2;
+		justify-self: end;
+	}
+	.asset-scroll tbody td:is(:nth-child(2), :nth-child(3)) {
+		font-size: 13px;
+	}
+	.asset-scroll tbody td:last-child {
+		grid-column: 1 / -1;
+		display: flex;
+		align-items: baseline;
+		gap: 8px;
+		color: var(--muted);
+		font-size: 12px;
+	}
+	.asset-caption {
+		display: block;
+		color: var(--muted);
+		font-size: 12px;
+		font-weight: 550;
+	}
+	.asset-scroll .health {
+		white-space: normal;
+	}
+}
 @media (max-width: 600px) {
 	.asset-panel .ops-filters {
 		display: grid;
@@ -1003,15 +1170,5 @@ button.service-link {
 	}
 	.asset-summary {
 		margin-bottom: 12px;
-	}
-	.asset-scroll th:first-child {
-		width: 116px;
-		min-width: 116px;
-		max-width: 116px;
-		box-shadow: 1px 0 var(--line);
-	}
-	.asset-scroll th,
-	.asset-scroll td {
-		padding: 12px 8px;
 	}
 }

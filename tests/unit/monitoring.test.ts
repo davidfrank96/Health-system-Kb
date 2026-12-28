@@ -117,6 +117,36 @@ test("sample counts and weighted aggregation include failures and unknowns with 
 		}),
 	).toThrow();
 });
+test("the 95% rule uses known slots and excludes maintenance from both ratios", () => {
+	const summary = (success: number) =>
+		availability({
+			expected: 20,
+			success,
+			failure: 0,
+			unknown: 20 - success,
+			excluded: 4,
+		});
+	expect(summary(18)).toMatchObject({
+		observed: 1,
+		coverage: 0.9,
+		reason: "insufficient_coverage",
+	});
+	expect(summary(19)).toMatchObject({
+		observed: 1,
+		coverage: 0.95,
+		reason: null,
+	});
+	expect(summary(0)).toMatchObject({
+		observed: null,
+		coverage: 0,
+		reason: "no_known_observations",
+	});
+	expect(availability()).toMatchObject({
+		observed: null,
+		coverage: null,
+		reason: "not_monitored",
+	});
+});
 test.each([
 	"127.0.0.1",
 	"0.0.0.0",
@@ -300,6 +330,20 @@ test("service samples use worst required endpoint per slot instead of averaging 
 
 test("service precedence keeps a fresh confirmed issue visible during maintenance and missing data cannot win over down", async () => {
 	const { serviceState } = await import("../../monitoring/model.mjs");
+	const stale = {
+		required: true,
+		condition: "unknown",
+		quality: "stale",
+	} as const;
+	expect(serviceState([stale])).toEqual({
+		condition: "unknown",
+		quality: "stale",
+	});
+	for (const condition of ["down", "degraded"] as const) {
+		expect(
+			serviceState([stale, { required: true, condition, quality: "fresh" }]),
+		).toEqual({ condition, quality: "stale" });
+	}
 	const down = {
 		...emptyState(),
 		condition: "maintenance" as const,

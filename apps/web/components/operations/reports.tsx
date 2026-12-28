@@ -1,6 +1,7 @@
 "use client";
 import { fetchPrivate } from "../private-fetch";
 import { useMemo, useState } from "react";
+import type { Availability } from "../../../../monitoring/model.mjs";
 import { Field, State, useRead } from "./shared";
 type Row = {
 	category: string;
@@ -17,14 +18,54 @@ type Report = {
 	start: string;
 	end: string;
 	generatedAt: string;
-	availability: {
-		expected: number;
-		observed: number | null;
-		coverage: number | null;
-	};
+	availability: Availability;
 	sections: { title: string; text: string }[];
 	records: Row[];
 };
+const percent = (ratio: number | null) =>
+	ratio === null ? "Unavailable" : `${(100 * ratio).toFixed(2)}%`;
+function ReportMeasures({ samples }: { samples: Availability }) {
+	const { observed, coverage, success, failure, expected, reason } = samples;
+	const known = success + failure;
+	const limited =
+		reason === "insufficient_coverage" || reason === "no_known_observations";
+	return (
+		<>
+			{limited && (
+				<p className="coverage-note">
+					<strong>
+						{known ? "Limited coverage" : "No known observations"} ·{" "}
+						{percent(coverage)}
+					</strong>
+					{known
+						? "Coverage is below 95%. Availability uses only slots with a known result."
+						: "All expected service slots are unknown. Availability cannot be calculated."}
+				</p>
+			)}
+			<div className="report-measures">
+				<div>
+					<span>Observed availability</span>
+					<strong>{percent(observed)}</strong>
+					<small>
+						{known
+							? `${success} successful out of ${known} known service slots`
+							: "No known observations"}
+					</small>
+				</div>
+				<div className={limited ? "limited" : undefined}>
+					<span>Monitoring coverage</span>
+					<strong>{percent(coverage)}</strong>
+					<small>
+						{expected
+							? `${known} known out of ${expected} expected service slots`
+							: "No eligible service slots"}
+					</small>
+				</div>
+			</div>
+		</>
+	);
+}
+const utc = (value: string) => value.replace("T", " ").replace("Z", "");
 const options = {
 	daily: "Daily",
 	weekly: "Last 7 days",
@@ -66,7 +107,7 @@ export function Reports({ env }: { env: string }) {
 	return (
 		<section className="panel ops-panel">
 			<h2>Health report</h2>
-			<div className="ops-filters">
+			<div className="ops-filters report-filters">
 				<Field label="Report period">
 					<select
 						value={kind}
@@ -94,29 +135,14 @@ export function Reports({ env }: { env: string }) {
 				<State read={read} />
 			) : (
 				<>
-					<p>
-						{data.start} to {data.end} (end exclusive) · {env}
+					<p className="muted report-period">
+						{env} · UTC · <time dateTime={data.start}>{utc(data.start)}</time>{" "}
+						to <time dateTime={data.end}>{utc(data.end)}</time> (end exclusive)
+						<br />
+						Generated{" "}
+						<time dateTime={data.generatedAt}>{utc(data.generatedAt)} UTC</time>
 					</p>
-					<div className="report-measures">
-						{(
-							[
-								["Observed availability", data.availability.observed],
-								["Monitoring coverage", data.availability.coverage],
-							] as const
-						).map(([label, value]) => (
-							<div key={label}>
-								<span>{label}</span>
-								<strong>
-									{value === null
-										? "Unavailable"
-										: (100 * value).toFixed(2) + "%"}
-								</strong>
-								{value !== null && (
-									<meter min={0} max={1} value={value} aria-label={label} />
-								)}
-							</div>
-						))}
-					</div>
+					<ReportMeasures samples={data.availability} />
 					{data.sections.map((s) => (
 						<article key={s.title}>
 							<h3>{s.title}</h3>

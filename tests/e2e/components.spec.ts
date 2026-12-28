@@ -1,5 +1,6 @@
 import { expect, test } from "@playwright/test";
 import { sections } from "../../apps/web/components/sections";
+import { availability } from "../../monitoring/model.mjs";
 const fixture = "http://127.0.0.1:41790";
 test("dashboard component navigates eight sections without page overflow", async ({
 	page,
@@ -19,6 +20,11 @@ test("dashboard component navigates eight sections without page overflow", async
 		"asset-management",
 	]);
 	for (const section of sections) {
+		const toggle = page.getByRole("button", {
+			name: "Sections",
+			expanded: false,
+		});
+		if (await toggle.isVisible()) await toggle.click();
 		await page
 			.getByRole("navigation", { name: "Workspace" })
 			.getByRole("link", { name: section.name, exact: true })
@@ -32,6 +38,65 @@ test("dashboard component navigates eight sections without page overflow", async
 			),
 		).toBe(true);
 	}
+});
+test("report coverage distinguishes partial, sufficient, missing and ineligible evidence", async ({
+	page,
+}) => {
+	const samples = (known: number) =>
+		availability({
+			expected: 20,
+			success: known,
+			failure: 0,
+			unknown: 20 - known,
+			excluded: 4,
+		});
+	let summary = samples(18);
+	await page.route("**/api/v1/reports/summary?*", (route) => {
+		return route.fulfill({
+			json: {
+				start: "2026-01-01T00:00:00.000Z",
+				end: "2026-01-02T00:00:00.000Z",
+				generatedAt: "2026-01-02T00:05:00.000Z",
+				availability: summary,
+				sections: [],
+				records: [],
+			},
+		});
+	});
+	await page.goto(`${fixture}/reports-history`);
+	const measures = page.locator(".report-measures");
+	await expect(measures.locator("strong")).toHaveText(["100.00%", "90.00%"]);
+	await expect(measures.locator("small")).toHaveText([
+		"18 successful out of 18 known service slots",
+		"18 known out of 20 expected service slots",
+	]);
+	await expect(page.locator(".coverage-note")).toContainText("below 95%");
+	await expect(measures.locator(".limited strong")).toHaveCSS(
+		"color",
+		"rgb(128, 84, 0)",
+	);
+	await expect(page.locator(".report-period time").last()).toHaveAttribute(
+		"datetime",
+		"2026-01-02T00:05:00.000Z",
+	);
+	summary = samples(19);
+	await page.getByLabel("Report period").selectOption("weekly");
+	await expect(measures.locator("strong")).toHaveText(["100.00%", "95.00%"]);
+	await expect(page.locator(".coverage-note")).toHaveCount(0);
+	summary = samples(0);
+	await page.getByLabel("Report period").selectOption("daily");
+	await expect(measures.locator("strong")).toHaveText(["Unavailable", "0.00%"]);
+	await expect(page.locator(".coverage-note")).toContainText(
+		"No known observations",
+	);
+	summary = availability();
+	await page.getByLabel("Report period").selectOption("weekly");
+	await expect(measures.locator("strong")).toHaveText([
+		"Unavailable",
+		"Unavailable",
+	]);
+	await expect(measures).toContainText("No eligible service slots");
+	await expect(page.locator(".coverage-note")).toHaveCount(0);
 });
 test("inventory component handles loading, retry, empty state and a rejected edit", async ({
 	page,
